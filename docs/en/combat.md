@@ -13,7 +13,7 @@ bank starts straight away with the student's turn.
 
 1. The student makes a move on the board.
 2. Combos and cascades keep the student's turn going.
-3. Once the board settles, it becomes the **Opponent's turn**: a simple AI scans the board and
+3. Once the board settles, it becomes the **Opponent's turn**: the computer scans the board and
    executes one valid swap. Whatever it matches resolves through the exact same seven pieces and
    effects as the student's own turn (see below) — the opponent can deal damage, build up a
    multiplier, hex the student, shield itself, heal, and bank gold, exactly like the student

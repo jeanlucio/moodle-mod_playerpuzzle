@@ -16,8 +16,8 @@ lang: pt
 [![Issues Abertas](https://img.shields.io/github/issues/jeanlucio/moodle-mod_playerpuzzle?style=flat)](https://github.com/jeanlucio/moodle-mod_playerpuzzle/issues)
 
 O **PlayerPuzzle** (`mod_playerpuzzle`) é uma atividade gamificada Match-3 RPG por turnos para o
-Moodle: o estudante combina peças num tabuleiro 8×8 para atacar um oponente controlado por uma IA
-simples, respondendo questões para desferir ataques críticos. As questões vêm do banco da própria
+Moodle: o estudante combina peças num tabuleiro 8×8 para atacar um oponente controlado pelo
+computador, respondendo questões para desferir ataques críticos. As questões vêm do banco da própria
 atividade — importadas do Banco de Questões do Moodle do curso, escritas à mão, ou geradas por IA
 e aprovadas pelo professor. O professor escolhe entre uma **Partida Única** autocontida ou uma
 **Campanha** de até 10 níveis (10 fases cada), em que o estudante escolhe um herói que cresce com melhorias compradas na loja e enfrenta oponentes com poderes próprios. Vencer rende **PuzzleCoin**, gasto numa loja de

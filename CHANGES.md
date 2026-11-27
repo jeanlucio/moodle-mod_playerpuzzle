@@ -9,8 +9,8 @@ All notable changes to this plugin are documented here.
 First public release.
 
 ### Added
-- A turn-based Match-3 RPG activity: the student swaps pieces on an 8×8 board to attack an opponent
-  played by a simple AI, and filling the Mana Orb opens a question whose right answer is a critical hit.
+- A turn-based Match-3 RPG activity: the student swaps pieces on an 8×8 board to attack a
+  computer-controlled opponent, and filling the Mana Orb opens a question whose right answer is a critical hit.
   Every phase starts with a question that decides who moves first.
 - Two game modes: a Campaign of up to 10 levels of 10 phases, with six heroes to choose from, eleven
   opponents with powers of their own and a final boss, and a Single Match that can be replayed.

@@ -13,8 +13,8 @@ pergunta no banco começa direto com o turno do estudante.
 
 1. O estudante faz uma jogada no tabuleiro.
 2. Combos e cascatas mantêm o turno do estudante rolando.
-3. Quando o tabuleiro estabiliza, é o **Turno do Oponente**: uma IA simples varre o tabuleiro e
-   executa uma troca válida. O que ela combina resolve pelas mesmas sete peças e os mesmos
+3. Quando o tabuleiro estabiliza, é o **Turno do Oponente**: o computador varre o tabuleiro e
+   executa uma troca válida. O que ele combina resolve pelas mesmas sete peças e os mesmos
    efeitos do turno do estudante (veja abaixo) — o oponente pode causar dano, acumular
    multiplicador, enfeitiçar o estudante, se proteger, se curar e acumular moeda, exatamente como
    o estudante faz no próprio turno.

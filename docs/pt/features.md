@@ -5,7 +5,7 @@
 * **Combate Match-3 por turnos:** um tabuleiro 8×8 onde o estudante troca peças para
   atacar um oponente. Sete tipos de peça, cada uma com seu efeito — veja
   [Como o Combate Funciona](#combat).
-* **IA do oponente simétrica:** toda peça resolve exatamente do mesmo jeito no turno do oponente e no do
+* **Oponente simétrico:** toda peça resolve exatamente do mesmo jeito no turno do oponente e no do
   estudante — o oponente causa dano, acumula multiplicador de crítico, enfeitiça, se protege, se cura e
   acumula a própria moeda.
 * **Desafios de pergunta:** encher a barra do Orbe de Mana abre uma pergunta; acertar é um ataque

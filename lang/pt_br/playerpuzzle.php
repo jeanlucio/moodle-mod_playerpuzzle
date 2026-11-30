@@ -161,6 +161,7 @@ $string['difficulty_normal'] = 'Normal';
 $string['disabledstatus'] = 'Desativada';
 $string['drawcountcolumnlabel'] = 'Vezes sorteada';
 $string['error_aigenerate'] = 'Não foi possível gerar perguntas agora. Tente novamente mais tarde.';
+$string['error_aipolicy'] = 'Você ainda não aceitou a política de uso de IA deste site. Recarregue a página e aceite-a para usar os recursos de IA.';
 $string['error_aitopicrequired'] = 'Digite um tema antes de gerar perguntas.';
 $string['error_atleastone'] = 'Digite um número inteiro igual ou maior que 1.';
 $string['error_atleasttwooptions'] = 'Digite pelo menos duas opções.';

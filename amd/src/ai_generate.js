@@ -27,6 +27,7 @@ import Ajax from 'core/ajax';
 import Notification from 'core/notification';
 import Templates from 'core/templates';
 import {get_string as getString, get_strings as getStrings} from 'core/str';
+import {ensure as ensureAiPolicy} from 'mod_playerpuzzle/ai_policy';
 
 /**
  * The last batch generate_questions() returned, so save only resends what the teacher
@@ -98,6 +99,10 @@ const runGenerate = async(modalBody, cmid) => {
         return;
     }
     topicInput.classList.remove('is-invalid');
+
+    if (!await ensureAiPolicy()) {
+        return;
+    }
 
     statusRegion.textContent = await getString('generatingquestions', 'mod_playerpuzzle');
     resultsRegion.replaceChildren();

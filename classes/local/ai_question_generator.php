@@ -94,6 +94,9 @@ class ai_question_generator {
      * @throws moodle_exception If no AI source is available or the call itself fails.
      */
     public static function generate(string $topic, int $count, context $context, string $qtype = self::QTYPE_BOTH): array {
+        global $USER;
+
+        ai_policy::require_agreed((int) $USER->id);
         $count = max(1, min(self::MAX_COUNT, $count));
         $language = get_string('thislanguage', 'langconfig');
         $description = get_string('aiusage', 'mod_playerpuzzle', $topic);

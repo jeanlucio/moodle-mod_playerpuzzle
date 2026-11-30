@@ -351,6 +351,10 @@ if ($action === 'add' || $action === 'edit' || $mform->is_submitted()) {
         $levelvalue
     );
     if ($listcontext['aiavailable']) {
+        // The AI form asks for the site's AI usage policy before its first request.
+        $PAGE->requires->js_call_amd('mod_playerpuzzle/ai_policy', 'init', [
+            \mod_playerpuzzle\local\ai_policy::agreed((int) $USER->id),
+        ]);
         // The levels the AI form offers to mark the batch with, none outside a Campaign.
         $PAGE->requires->js_call_amd('mod_playerpuzzle/ai_generate', 'init', [$cmid, $iscampaign ? (int) $instance->maxlevels : 0]);
     }

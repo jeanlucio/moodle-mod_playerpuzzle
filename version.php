@@ -25,8 +25,8 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'mod_playerpuzzle';
-$plugin->version   = 2026113000;        // The current plugin version (Date: YYYYMMDDXX).
+$plugin->version   = 2026120100;        // The current plugin version (Date: YYYYMMDDXX).
 $plugin->requires  = 2024100700;        // Requires: Moodle 4.5+.
 $plugin->supported = [405, 503];
 $plugin->maturity  = MATURITY_STABLE;
-$plugin->release   = 'v1.0.0';         // User-friendly version number.
+$plugin->release   = 'v1.0.1';         // User-friendly version number.

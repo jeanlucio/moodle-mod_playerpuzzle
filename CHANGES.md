@@ -4,6 +4,14 @@ All notable changes to this plugin are documented here.
 
 ---
 
+## [v1.0.1] — 2026-12-01
+
+### Changed
+- Generating questions with AI now shows the site's AI usage policy before the first request, as Moodle's own AI
+  features do, and the server refuses a request from a teacher who has not accepted it.
+- A new image for the ruins stage, where the slime is fought.
+- The documentation describes the opponent as computer-controlled: it plays by fixed rules and uses no AI service.
+
 ## [v1.0.0] — 2026-11-20
 
 First public release.

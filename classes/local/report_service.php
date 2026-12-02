@@ -70,9 +70,59 @@ class report_service {
         int $page = 0,
         int $perpage = 0
     ): array {
-        global $DB;
+        return self::student_rows($instance, $context, self::get_student_pool($cm, $context, $viewerid), $page, $perpage);
+    }
 
+    /**
+     * Builds every section of the teacher report in one go: the students the viewer may see and their attempts are
+     * read once and shared by all the sections, instead of each section reading them again.
+     *
+     * @param stdClass $instance Activity instance record.
+     * @param stdClass $cm Course module record.
+     * @param context $context Module context.
+     * @param int $viewerid Current viewer's user id, for SEPARATEGROUPS scoping.
+     * @param int $page Zero-based page of the student table, clamped to the pages there are.
+     * @return array {studentrows, page, totalstudents, missedquestions, distribution, completion, difficulty}, each
+     *  section shaped as its own get_*() method returns it.
+     */
+    public static function build(stdClass $instance, stdClass $cm, context $context, int $viewerid, int $page): array {
         $students = self::get_student_pool($cm, $context, $viewerid);
+        $attempts = empty($students) ? [] : self::load_attempts_by_user($instance, array_keys($students));
+
+        $totalstudents = count($students);
+        $page = min(max(0, $page), max(0, (int) ceil($totalstudents / self::PER_PAGE) - 1));
+
+        return [
+            'studentrows' => self::student_rows($instance, $context, $students, $page, self::PER_PAGE, $attempts),
+            'page' => $page,
+            'totalstudents' => $totalstudents,
+            'missedquestions' => self::most_missed($instance, $students),
+            'distribution' => self::score_distribution($instance, $attempts),
+            'completion' => self::completion_rate($instance, $students, $attempts),
+            'difficulty' => self::difficulty_breakdown($instance, $students, $attempts),
+        ];
+    }
+
+    /**
+     * Builds the rows of get_student_rows() for students already resolved.
+     *
+     * @param stdClass $instance Activity instance record.
+     * @param context $context Module context.
+     * @param stdClass[] $students The students the viewer may see, keyed by user id.
+     * @param int $page Zero-based page of the name-ordered list; ignored when $perpage is 0.
+     * @param int $perpage Rows per page, 0 for every student.
+     * @param array|null $attemptsbyuser Attempts already loaded for these students (or more), keyed by user id; null
+     *  to load those of the page's students only.
+     * @return array Rows, see get_student_rows().
+     */
+    private static function student_rows(
+        stdClass $instance,
+        context $context,
+        array $students,
+        int $page,
+        int $perpage,
+        ?array $attemptsbyuser = null
+    ): array {
         if (empty($students)) {
             return [];
         }
@@ -91,7 +141,7 @@ class report_service {
         }
         $students = array_replace($names, array_intersect_key($students, $names));
 
-        $byuser = self::load_attempts_by_user($instance, array_keys($students));
+        $byuser = $attemptsbyuser ?? self::load_attempts_by_user($instance, array_keys($students));
 
         $rows = [];
         foreach ($students as $userid => $student) {
@@ -226,9 +276,20 @@ class report_service {
         int $viewerid,
         int $limit = 10
     ): array {
+        return self::most_missed($instance, self::get_student_pool($cm, $context, $viewerid), $limit);
+    }
+
+    /**
+     * Builds get_most_missed_questions() for students already resolved.
+     *
+     * @param stdClass $instance Activity instance record.
+     * @param stdClass[] $students The students the viewer may see, keyed by user id.
+     * @param int $limit Maximum number of questions to return.
+     * @return array Rows, see get_most_missed_questions().
+     */
+    private static function most_missed(stdClass $instance, array $students, int $limit = 10): array {
         global $DB;
 
-        $students = self::get_student_pool($cm, $context, $viewerid);
         if (empty($students)) {
             return [];
         }
@@ -305,6 +366,25 @@ class report_service {
         if (!self::has_grade($instance)) {
             return [];
         }
+        $students = self::get_student_pool($cm, $context, $viewerid);
+
+        return self::score_distribution(
+            $instance,
+            empty($students) ? [] : self::load_attempts_by_user($instance, array_keys($students))
+        );
+    }
+
+    /**
+     * Builds get_score_distribution() from attempts already loaded.
+     *
+     * @param stdClass $instance Activity instance record.
+     * @param array $attemptsbyuser The real attempts of the students the viewer may see, keyed by user id.
+     * @return array Rows, see get_score_distribution().
+     */
+    private static function score_distribution(stdClass $instance, array $attemptsbyuser): array {
+        if (!self::has_grade($instance)) {
+            return [];
+        }
         $buckets = [
             ['min' => 0, 'max' => 20, 'count' => 0],
             ['min' => 21, 'max' => 40, 'count' => 0],
@@ -313,13 +393,8 @@ class report_service {
             ['min' => 81, 'max' => 100, 'count' => 0],
         ];
 
-        $students = self::get_student_pool($cm, $context, $viewerid);
-        if (empty($students)) {
-            return $buckets;
-        }
-
         $maxgrade = (float) $instance->grade;
-        foreach (self::load_attempts_by_user($instance, array_keys($students)) as $userattempts) {
+        foreach ($attemptsbyuser as $userattempts) {
             $grade = grade_calculator::calculate_user_grade($instance, $userattempts);
             if ($grade === null) {
                 continue;
@@ -371,35 +446,38 @@ class report_service {
         context $context,
         int $viewerid
     ): array {
-        global $DB;
-
         $students = self::get_student_pool($cm, $context, $viewerid);
+
+        return self::completion_rate(
+            $instance,
+            $students,
+            empty($students) ? [] : self::load_attempts_by_user($instance, array_keys($students))
+        );
+    }
+
+    /**
+     * Builds get_completion_rate() from students and attempts already loaded.
+     *
+     * @param stdClass $instance Activity instance record.
+     * @param stdClass[] $students The students the viewer may see, keyed by user id.
+     * @param array $attemptsbyuser Their real attempts, keyed by user id.
+     * @return array {completed, total, percent}.
+     */
+    private static function completion_rate(stdClass $instance, array $students, array $attemptsbyuser): array {
         $total = count($students);
         if ($total === 0) {
             return ['completed' => 0, 'total' => 0, 'percent' => 0.0];
         }
 
-        [$insql, $inparams] = $DB->get_in_or_equal(array_keys($students), SQL_PARAMS_NAMED, 'stu');
-        $params = array_merge(['instanceid' => (int) $instance->id], $inparams);
-
-        if ($instance->gamemode === constants::GAMEMODE_SINGLE) {
-            $params['inprogress'] = 'inprogress';
-            $completed = (int) $DB->count_records_sql(
-                "SELECT COUNT(DISTINCT userid)
-                   FROM {playerpuzzle_attempts}
-                  WHERE playerpuzzleid = :instanceid AND status <> :inprogress AND isdemo = 0
-                        AND userid $insql",
-                $params
-            );
-        } else {
-            $params['won'] = 'won';
-            $completed = (int) $DB->count_records_sql(
-                "SELECT COUNT(DISTINCT userid)
-                   FROM {playerpuzzle_attempts}
-                  WHERE playerpuzzleid = :instanceid AND status = :won AND isdemo = 0
-                        AND userid $insql",
-                $params
-            );
+        $single = $instance->gamemode === constants::GAMEMODE_SINGLE;
+        $completed = 0;
+        foreach (array_intersect_key($attemptsbyuser, $students) as $userattempts) {
+            foreach ($userattempts as $attempt) {
+                if ($single ? $attempt->status !== 'inprogress' : $attempt->status === 'won') {
+                    $completed++;
+                    break;
+                }
+            }
         }
 
         return [
@@ -427,19 +505,34 @@ class report_service {
         context $context,
         int $viewerid
     ): array {
-        $empty = ['difficulties' => [], 'phasecolumns' => [], 'phases' => [], 'heroes' => [], 'matches' => []];
-
         $students = self::get_student_pool($cm, $context, $viewerid);
+
+        return self::difficulty_breakdown(
+            $instance,
+            $students,
+            empty($students) ? [] : self::load_attempts_by_user($instance, array_keys($students))
+        );
+    }
+
+    /**
+     * Builds get_difficulty_breakdown() from students and attempts already loaded.
+     *
+     * @param stdClass $instance Activity instance record.
+     * @param stdClass[] $students The students the viewer may see, keyed by user id.
+     * @param array $attemptsbyuser Their real attempts in play order, keyed by user id.
+     * @return array See get_difficulty_breakdown().
+     */
+    private static function difficulty_breakdown(stdClass $instance, array $students, array $attemptsbyuser): array {
+        $empty = ['difficulties' => [], 'phasecolumns' => [], 'phases' => [], 'heroes' => [], 'matches' => []];
         if (empty($students)) {
             return $empty;
         }
 
-        $attempts = self::load_attempts_by_user($instance, array_keys($students));
         if ($instance->gamemode !== constants::GAMEMODE_CAMPAIGN) {
-            return array_merge($empty, ['matches' => self::summarise_matches($attempts)]);
+            return array_merge($empty, ['matches' => self::summarise_matches($attemptsbyuser)]);
         }
 
-        return self::summarise_fights($attempts, self::load_heroes_by_user($instance, array_keys($students)));
+        return self::summarise_fights($attemptsbyuser, self::load_heroes_by_user($instance, array_keys($students)));
     }
 
     /**

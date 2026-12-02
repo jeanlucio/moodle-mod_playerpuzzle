@@ -45,17 +45,15 @@ $PAGE->set_title(get_string('report_title', 'mod_playerpuzzle') . ' — ' . form
 $PAGE->set_heading($course->fullname);
 $PAGE->set_pagelayout('incourse');
 
-$viewerid = (int) $USER->id;
-$missedquestions = report_service::get_most_missed_questions($instance, $cm, $context, $viewerid);
-$distribution = report_service::get_score_distribution($instance, $cm, $context, $viewerid);
-$completion = report_service::get_completion_rate($instance, $cm, $context, $viewerid);
-$difficulty = report_service::get_difficulty_breakdown($instance, $cm, $context, $viewerid);
-
-// The completion rate already counts the students the viewer may see, which is the table's total.
+$report = report_service::build($instance, $cm, $context, (int) $USER->id, $page);
+$missedquestions = $report['missedquestions'];
+$distribution = $report['distribution'];
+$completion = $report['completion'];
+$difficulty = $report['difficulty'];
+$studentrows = $report['studentrows'];
+$page = $report['page'];
+$totalstudents = $report['totalstudents'];
 $perpage = report_service::PER_PAGE;
-$totalstudents = (int) $completion['total'];
-$page = min(max(0, $page), max(0, (int) ceil($totalstudents / $perpage) - 1));
-$studentrows = report_service::get_student_rows($instance, $cm, $context, $viewerid, $page, $perpage);
 $baseurl = new moodle_url('/mod/playerpuzzle/report.php', ['id' => $cm->id]);
 $haspaging = $totalstudents > $perpage;
 

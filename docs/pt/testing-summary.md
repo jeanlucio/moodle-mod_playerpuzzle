@@ -50,7 +50,7 @@ atividade e privacidade. Todo push no CI roda a matriz completa (Moodle 4.5 → 
 | `buy_stock_test.php` | 12 |
 | `buy_upgrade_test.php` | 7 |
 | `core_libraries_test.php` | 2 |
-| `draw_question_test.php` | 16 |
+| `draw_question_test.php` | 17 |
 | `generate_questions_test.php` | 2 |
 | `get_phase_questionlog_test.php` | 5 |
 | `get_shop_test.php` | 4 |
@@ -63,7 +63,7 @@ atividade e privacidade. Todo push no CI roda a matriz completa (Moodle 4.5 → 
 | `transfer_hud_coins_test.php` | 10 |
 | `use_stock_test.php` | 19 |
 | `validate_answer_test.php` | 20 |
-| **Subtotal** | **204** |
+| **Subtotal** | **205** |
 
 ### Testes de Formulário (`tests/form/`)
 
@@ -77,6 +77,7 @@ atividade e privacidade. Todo push no CI roda a matriz completa (Moodle 4.5 → 
 
 | Arquivo de teste | Casos |
 |-------------------|------:|
+| `ai_policy_test.php` | 4 |
 | `ai_question_generator_test.php` | 23 |
 | `attempt_consumables_test.php` | 8 |
 | `attempt_questions_test.php` | 2 |
@@ -101,17 +102,17 @@ atividade e privacidade. Todo push no CI roda a matriz completa (Moodle 4.5 → 
 | `opponents_test.php` | 9 |
 | `question_bank_sync_test.php` | 24 |
 | `question_editor_files_test.php` | 3 |
-| `question_list_service_test.php` | 7 |
+| `question_list_service_test.php` | 8 |
 | `questions_repository_test.php` | 33 |
 | `ranking_service_test.php` | 12 |
 | `replay_credit_test.php` | 8 |
-| `report_service_test.php` | 37 |
+| `report_service_test.php` | 39 |
 | `seen_opponents_test.php` | 2 |
 | `sound_preferences_test.php` | 8 |
 | `text_test.php` | 1 |
 | `user_hero_test.php` | 7 |
 | `user_stock_test.php` | 10 |
-| **Subtotal** | **477** |
+| **Subtotal** | **484** |
 
 ### Testes do Motor de Combate (`tests/local/engine/`)
 
@@ -124,11 +125,11 @@ atividade e privacidade. Todo push no CI roda a matriz completa (Moodle 4.5 → 
 | `engine_version_test.php` | 2 |
 | `golden_vectors_test.php` | 5 |
 | `prng_test.php` | 5 |
-| `question_fetcher_test.php` | 29 |
+| `question_fetcher_test.php` | 33 |
 | `replay_test.php` | 35 |
 | `replay_vectors_test.php` | 40 |
 | `security_test.php` | 58 |
-| **Subtotal** | **307** |
+| **Subtotal** | **311** |
 
 ### Testes de Privacidade (`tests/privacy/`)
 
@@ -137,7 +138,7 @@ atividade e privacidade. Todo push no CI roda a matriz completa (Moodle 4.5 → 
 | `provider_test.php` | 41 |
 | **Subtotal** | **41** |
 
-| **Total Geral** | **1174** |
+| **Total Geral** | **1186** |
 
 ```bash
 vendor/bin/phpunit --testsuite mod_playerpuzzle_testsuite

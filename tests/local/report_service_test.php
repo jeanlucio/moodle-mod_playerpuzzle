@@ -1038,4 +1038,79 @@ final class report_service_test extends \advanced_testcase {
         $this->assertSame('Male archer', $breakdown['heroes'][0]['name']);
         $this->assertSame('50% (1/2)', $breakdown['heroes'][0]['firsttry']);
     }
+
+    /**
+     * Fills the report with a varied class: students with and without progress, a won Campaign, a Demo attempt and
+     * logged questions, for the build() tests.
+     *
+     * @return void
+     */
+    private function make_varied_class(): void {
+        foreach ([0, 4, 10] as $cleared) {
+            $student = $this->make_student_with_progress($cleared);
+        }
+        $attemptid = $this->make_attempt($student, ['status' => 'lost', 'timefinished' => time()]);
+        $this->log_question($attemptid, 11, 'Missed question', 0);
+        $this->log_question($attemptid, 12, 'Answered question', 1);
+        $this->make_attempt($student, ['isdemo' => 1, 'status' => 'won', 'timefinished' => time()]);
+        $this->enrol_student($this->getDataGenerator()->create_user());
+    }
+
+    /**
+     * build() gives every section exactly what its own method gives on its own, while reading the students and their
+     * attempts once instead of once per section.
+     *
+     * @return void
+     */
+    public function test_build_matches_each_section_and_reads_less(): void {
+        global $DB;
+
+        $this->make_varied_class();
+
+        $reads = $DB->perf_get_reads();
+        $report = report_service::build($this->instance, $this->cm, $this->context, 0, 0);
+        $buildreads = $DB->perf_get_reads() - $reads;
+
+        $reads = $DB->perf_get_reads();
+        $separate = [
+            'studentrows' => report_service::get_student_rows(
+                $this->instance,
+                $this->cm,
+                $this->context,
+                0,
+                0,
+                report_service::PER_PAGE
+            ),
+            'missedquestions' => report_service::get_most_missed_questions($this->instance, $this->cm, $this->context, 0),
+            'distribution' => report_service::get_score_distribution($this->instance, $this->cm, $this->context, 0),
+            'completion' => report_service::get_completion_rate($this->instance, $this->cm, $this->context, 0),
+            'difficulty' => report_service::get_difficulty_breakdown($this->instance, $this->cm, $this->context, 0),
+        ];
+        $separatereads = $DB->perf_get_reads() - $reads;
+
+        foreach ($separate as $section => $expected) {
+            $this->assertSame($expected, $report[$section], $section);
+        }
+        $this->assertSame(4, $report['totalstudents']);
+        $this->assertSame(['completed' => 1, 'total' => 4, 'percent' => 25.0], $report['completion']);
+        $this->assertLessThan($separatereads, $buildreads);
+    }
+
+    /**
+     * build() brings a page past the last one back to the last page, and reports an empty class as one empty page.
+     *
+     * @return void
+     */
+    public function test_build_clamps_the_page(): void {
+        $empty = report_service::build($this->instance, $this->cm, $this->context, 0, 3);
+        $this->assertSame(0, $empty['page']);
+        $this->assertSame(0, $empty['totalstudents']);
+        $this->assertSame([], $empty['studentrows']);
+
+        $this->make_varied_class();
+        $report = report_service::build($this->instance, $this->cm, $this->context, 0, 5);
+
+        $this->assertSame(0, $report['page']);
+        $this->assertCount(4, $report['studentrows']);
+    }
 }

@@ -41,6 +41,8 @@ resultado reais.
 * Avançar de fase exige, além disso, que o dano reportado zere o HP do oponente daquela fase.
 * Visitantes (a conta de visitante, ou um usuário logado que está no curso apenas por acesso de
   visitante) só podem jogar a Demo: nada do que fazem é avaliado ou guardado.
+* A Demo não passa pela reprodução no servidor, então só sorteia de um conjunto fixo de três questões:
+  sortear e errar em laço, Demo após Demo, não consegue reunir o resto do banco com o gabarito.
 
 As regras do cliente e do servidor são mantidas idênticas por vetores de teste compartilhados: uma
 execução sem navegador do motor JavaScript real produz os tabuleiros e cascatas esperados, e a

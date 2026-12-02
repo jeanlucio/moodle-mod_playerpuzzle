@@ -351,6 +351,43 @@ final class draw_question_test extends \advanced_testcase {
     }
 
     /**
+     * Tests that a Demo, which skips the replay, cannot be used to collect the question bank with its answer key:
+     * drawing and answering wrong in a loop, without playing, only ever reaches the Demo's fixed set, even across
+     * several Demos.
+     *
+     * @return void
+     */
+    public function test_a_demo_draw_and_wrong_answer_loop_only_reaches_the_demo_questions(): void {
+        $instance = $this->make_instance();
+        $demoset = [];
+        for ($i = 0; $i < 8; $i++) {
+            $id = $this->make_question((int) $instance->id);
+            if ($i < question_fetcher::DEMO_QUESTIONS) {
+                $demoset[] = $id;
+            }
+        }
+
+        $this->setUser($this->student);
+        $seen = [];
+        for ($demo = 0; $demo < 3; $demo++) {
+            $token = $this->make_attempt_token((int) $instance->id, true);
+            for ($i = 0; $i < 10; $i++) {
+                $drawn = $this->call_draw_question(['cmid' => $instance->cmid, 'token' => $token]);
+                $this->assertFalse($drawn['error']);
+                $this->assertTrue($drawn['data']['available']);
+                $seen[$drawn['data']['id']] = true;
+
+                $answer = $this->call_validate_answer((int) $instance->cmid, $token, 0, 'player');
+                $this->assertFalse($answer['error']);
+            }
+        }
+
+        $seen = array_keys($seen);
+        sort($seen);
+        $this->assertSame($demoset, $seen);
+    }
+
+    /**
      * Tests that a Campaign phase is drawn from the questions meant for it, never from one meant for another
      * phase while any exist for this one.
      *

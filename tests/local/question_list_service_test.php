@@ -405,4 +405,54 @@ final class question_list_service_test extends \advanced_testcase {
         $this->assertFalse($listcontext['hasrows']);
         $this->assertSame([], $listcontext['questions']);
     }
+
+    /**
+     * Tests that the listing marks the questions a Demo asks and explains the rule for the activity's mode: the
+     * oldest approved ones, in a Campaign those meant for level 1, phase 1, so the teacher knows which answers any
+     * student, or a course visitor, can see before playing.
+     *
+     * @return void
+     */
+    public function test_the_questions_a_demo_asks_are_marked_and_explained(): void {
+        global $PAGE;
+
+        $this->resetAfterTest();
+        foreach ([constants::GAMEMODE_CAMPAIGN, constants::GAMEMODE_SINGLE] as $gamemode) {
+            [$instance, $context] = $this->make_instance_and_context(['gamemode' => $gamemode]);
+            $ids = [];
+            foreach ([[1, 2], [0, 0], [1, 1], [0, 0], [0, 0]] as [$level, $phase]) {
+                $ids[] = questions_repository::add_question(
+                    (int) $instance->id,
+                    'truefalse',
+                    "Level $level, phase $phase?",
+                    '',
+                    [['text' => 'True', 'iscorrect' => true], ['text' => 'False', 'iscorrect' => false]],
+                    2,
+                    'manual',
+                    true,
+                    FORMAT_PLAIN,
+                    null,
+                    $phase,
+                    $level
+                );
+            }
+
+            $listcontext = question_list_service::build_list_context(
+                $instance,
+                (int) get_coursemodule_from_instance('playerpuzzle', $instance->id)->id,
+                $PAGE->get_renderer('core'),
+                $context
+            );
+
+            $marked = array_column(array_filter($listcontext['questions'], fn(array $row): bool => $row['isdemo']), 'id');
+            sort($marked);
+            $iscampaign = $gamemode === constants::GAMEMODE_CAMPAIGN;
+            $this->assertSame($iscampaign ? [$ids[1], $ids[2], $ids[3]] : [$ids[0], $ids[1], $ids[2]], $marked);
+            $this->assertSame(get_string('demoquestion', 'mod_playerpuzzle'), $listcontext['demobadgelabel']);
+            $this->assertSame(
+                get_string($iscampaign ? 'demoquestionsnotice_campaign' : 'demoquestionsnotice_single', 'mod_playerpuzzle', 3),
+                $listcontext['demonotice']
+            );
+        }
+    }
 }

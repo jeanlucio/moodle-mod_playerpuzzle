@@ -26,6 +26,7 @@ namespace mod_playerpuzzle\local;
 
 use context;
 use mod_playerpuzzle\form\question_form;
+use mod_playerpuzzle\local\engine\question_fetcher;
 use moodle_url;
 use renderer_base;
 use stdClass;
@@ -75,7 +76,8 @@ class question_list_service {
     ): array {
         $viewparams = $viewparams ?: ['id' => $cmid];
         // Only a Campaign has levels: a Single Match lists, filters and sets the phase alone, as it always did.
-        $maxlevels = $instance->gamemode === constants::GAMEMODE_CAMPAIGN ? (int) $instance->maxlevels : 0;
+        $iscampaign = $instance->gamemode === constants::GAMEMODE_CAMPAIGN;
+        $maxlevels = $iscampaign ? (int) $instance->maxlevels : 0;
         $haslevels = $maxlevels > 0;
         if (!$haslevels) {
             $level = null;
@@ -92,6 +94,7 @@ class question_list_service {
             $level
         );
         $drawcounts = questions_repository::get_draw_counts((int) $instance->id);
+        $demoids = array_flip(question_fetcher::demo_question_ids((int) $instance->id, $iscampaign));
 
         $path = '/mod/playerpuzzle/managequestions.php';
         $baseurl = new moodle_url($path, $viewparams);
@@ -178,6 +181,7 @@ class question_list_service {
                 'approvelabel' => $approvelabel,
                 'editurl' => $editurl->out(false),
                 'drawcount' => $drawcounts[(int) $question->id] ?? 0,
+                'isdemo' => isset($demoids[(int) $question->id]),
             ];
         }
 
@@ -207,6 +211,12 @@ class question_list_service {
             'levelfilterlabel' => get_string('questionlevel', 'mod_playerpuzzle'),
             'levelfilteroptions' => self::level_filter_options($level, $maxlevels),
             'beyondlevelstext' => $beyond > 0 ? get_string('questionsbeyondlevels', 'mod_playerpuzzle', $beyond) : '',
+            'demonotice' => get_string(
+                $iscampaign ? 'demoquestionsnotice_campaign' : 'demoquestionsnotice_single',
+                'mod_playerpuzzle',
+                question_fetcher::DEMO_QUESTIONS
+            ),
+            'demobadgelabel' => get_string('demoquestion', 'mod_playerpuzzle'),
             'phasefilterlabel' => get_string('questionphase', 'mod_playerpuzzle'),
             'phasefilteroptions' => self::phase_filter_options($phase),
             'statusfilterlabel' => get_string('statuscolumnlabel', 'mod_playerpuzzle'),

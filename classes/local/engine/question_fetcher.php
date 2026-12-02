@@ -31,6 +31,9 @@ namespace mod_playerpuzzle\local\engine;
  * (classes/local/questions_repository.php), not a second read-time source.
  */
 class question_fetcher {
+    /** @var int How many questions a Demo can ever ask: enough to practise, too few to expose the bank. */
+    public const DEMO_QUESTIONS = 3;
+
     /**
      * Draws one random approved question id for the instance, or null if none exist. The
      * caller (draw_question.php) is the only thing that ever decides which question is "in
@@ -77,11 +80,73 @@ class question_fetcher {
                 ['ppid' => $playerpuzzleid]
             );
         }
+        return self::pick_from(array_map('intval', $ids), $answered);
+    }
+
+    /**
+     * Returns the only questions a Demo ever asks: the first DEMO_QUESTIONS approved ones, by the order they were
+     * added. In a Campaign they are taken from the questions meant for level 1, phase 1 (or for any level and phase),
+     * and from every approved question only when none is meant for it.
+     *
+     * The set is fixed rather than drawn afresh for each Demo. A Demo is open to every viewer, course visitors
+     * included, and it shows the right answer after a wrong one; drawing from a wider pool would let anyone collect
+     * the whole bank with its answer key by starting Demo after Demo.
+     *
+     * @param int $playerpuzzleid The instance id.
+     * @param bool $campaign Whether the instance is a Campaign.
+     * @return int[] Question ids, in the order they were added.
+     */
+    public static function demo_question_ids(int $playerpuzzleid, bool $campaign): array {
+        global $DB;
+
+        $select = 'playerpuzzleid = :ppid AND approved = 1';
+        $params = ['ppid' => $playerpuzzleid];
+        $records = [];
+        if ($campaign) {
+            $records = $DB->get_records_select(
+                'playerpuzzle_questions',
+                $select . ' AND phase IN (0, 1) AND questionlevel IN (0, 1)',
+                $params,
+                'id ASC',
+                'id',
+                0,
+                self::DEMO_QUESTIONS
+            );
+        }
+        if (empty($records)) {
+            $records = $DB->get_records_select('playerpuzzle_questions', $select, $params, 'id ASC', 'id', 0, self::DEMO_QUESTIONS);
+        }
+
+        return array_map('intval', array_keys($records));
+    }
+
+    /**
+     * Draws one question for a Demo from its fixed set (see demo_question_ids()), or null if the instance has no
+     * approved question. Like a real draw, it leaves out the questions already answered while any other is left, and
+     * then lets them come around again.
+     *
+     * @param int $playerpuzzleid The instance id.
+     * @param bool $campaign Whether the instance is a Campaign.
+     * @param int[] $answered Ids of the questions already answered in the Demo.
+     * @return int|null
+     */
+    public static function draw_demo_question_id(int $playerpuzzleid, bool $campaign, array $answered = []): ?int {
+        return self::pick_from(self::demo_question_ids($playerpuzzleid, $campaign), $answered);
+    }
+
+    /**
+     * Picks one id at random, preferring those not answered yet.
+     *
+     * @param int[] $ids Candidate question ids.
+     * @param int[] $answered Ids already answered.
+     * @return int|null Null when there is no candidate.
+     */
+    private static function pick_from(array $ids, array $answered): ?int {
         if (empty($ids)) {
             return null;
         }
 
-        $fresh = array_values(array_diff(array_map('intval', $ids), $answered));
+        $fresh = array_values(array_diff($ids, $answered));
         $pool = !empty($fresh) ? $fresh : $ids;
 
         return (int) $pool[array_rand($pool)];

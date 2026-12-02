@@ -66,8 +66,14 @@ use:
 
 A phase is played with the questions whose level and phase both match it or are *Any*. When none
 does, the game draws from every approved question, so a phase nobody prepared is never left without
-questions. A Single Match and the Demo have no levels or phases and always draw from every approved
-question. A bank re-import never changes a question's level or phase.
+questions. A Single Match has no levels or phases and always draws from every approved question. A
+bank re-import never changes a question's level or phase.
+
+The Demo only ever asks three questions: the three oldest approved ones, which in a Campaign are taken
+from those meant for level 1, phase 1 (or for any level and phase). They are marked **Demo** in the
+question list. The Demo is open to every student, and to course visitors when guest access is on, and
+it shows the right answer after a wrong one, so these three answers can be learnt before playing; the
+rest of the bank never reaches it.
 
 The levels offered go up to the activity's number of levels. If the teacher lowers that number later,
 the questions meant for a level that no longer exists are never drawn, and the question list says how

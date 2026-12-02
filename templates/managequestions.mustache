@@ -45,6 +45,8 @@
             {"value": "1", "label": "Level 1", "selected": false}
         ],
         "beyondlevelstext": "",
+        "demonotice": "The Demo, open to every student, only asks the questions marked Demo: the 3 oldest approved questions.",
+        "demobadgelabel": "Demo",
         "phasefilterlabel": "Phase",
         "phasefilteroptions": [
             {"value": "", "label": "All phases", "selected": true},
@@ -126,7 +128,8 @@
                 "approveurl": "https://example.com/mod/playerpuzzle/managequestions.php?id=2&action=approve&qid=5",
                 "approvelabel": "Approve",
                 "editurl": "https://example.com/mod/playerpuzzle/managequestions.php?id=2&action=edit&qid=5",
-                "drawcount": 3
+                "drawcount": 3,
+                "isdemo": true
             }
         ],
         "pagingbar": "<nav aria-label=\"pagination\">…</nav>",
@@ -165,6 +168,8 @@
 {{/beyondlevelstext}}
 
 {{#hasquestions}}
+<div class="alert alert-info" role="note">{{demonotice}}</div>
+
 <form id="pp-filter-form" class="pp-filters" method="get" action="{{{filteraction}}}" aria-label="{{filterlabel}}">
     <input type="hidden" name="id" value="{{cmid}}">
     {{#haslevels}}
@@ -336,6 +341,7 @@
                     </td>
                     <td class="text-nowrap">
                         <span class="badge {{statusbadgeclass}}">{{statuslabel}}</span>
+                        {{#isdemo}}<span class="badge bg-info text-white">{{demobadgelabel}}</span>{{/isdemo}}
                     </td>
                     <td>{{drawcount}}</td>
                     <td>

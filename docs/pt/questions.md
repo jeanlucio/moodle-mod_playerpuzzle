@@ -69,8 +69,14 @@ usar:
 
 Cada fase é jogada com as questões cujo nível e cuja fase batem com ela ou são *Qualquer*. Quando
 nenhuma bate, o jogo sorteia entre todas as questões aprovadas, então uma fase que ninguém preparou
-nunca fica sem questões. A Partida Única e a Demo não têm níveis nem fases e sorteiam sempre entre
-todas as aprovadas. Uma nova importação do banco nunca altera o nível nem a fase de uma questão.
+nunca fica sem questões. A Partida Única não tem níveis nem fases e sorteia sempre entre todas as
+aprovadas. Uma nova importação do banco nunca altera o nível nem a fase de uma questão.
+
+A Demo só faz três perguntas: as três questões aprovadas mais antigas, que na Campanha são escolhidas
+entre as marcadas para o nível 1, fase 1 (ou para qualquer nível e fase). Elas aparecem marcadas como
+**Demo** na lista de questões. A Demo é aberta a todos os estudantes, e aos visitantes do curso quando
+o acesso de visitante está ligado, e mostra a resposta certa depois de um erro, então essas três
+respostas podem ser conhecidas antes de jogar; o resto do banco nunca chega a ela.
 
 Os níveis oferecidos vão até o número de níveis da atividade. Se o professor diminuir esse número
 depois, as questões marcadas para um nível que deixou de existir nunca são sorteadas, e a lista de

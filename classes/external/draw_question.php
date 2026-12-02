@@ -71,9 +71,11 @@ class draw_question extends external_api {
     /**
      * Re-serves the already-open question if one is pending (e.g. a page reload mid-question),
      * or draws a fresh random one otherwise. Only ever advances to a new draw once the current
-     * one has actually been consumed by validate_answer — a "draw, peek via forwhom=boss, draw
-     * again" loop cannot bulk-harvest the question bank for free, since each draw call while a
-     * question is already open just re-serves that same one.
+     * one has actually been consumed by validate_answer, and, in a real attempt, once the replayed
+     * log has reached a question (is_question_due()): a "draw, answer wrong to see the right answer,
+     * draw again" loop cannot harvest the question bank without playing. A Demo skips the replay,
+     * so it draws only from its fixed set (question_fetcher::demo_question_ids()), the most such a
+     * loop can ever reach.
      *
      * The client's pending events ride along and are stored first: they include the move
      * that triggered this question, which must be on record before the question can have an
@@ -123,21 +125,24 @@ class draw_question extends external_api {
                     : null;
 
                 if ($current === null && self::is_question_due($attempt, $playerpuzzle)) {
-                    // Only a Campaign has phases to prepare questions for; a Single Match and a Demo draw from all.
-                    $phase = $playerpuzzle->gamemode === constants::GAMEMODE_CAMPAIGN && empty($attempt->isdemo)
-                        ? (int) $attempt->currentphase
-                        : null;
+                    $iscampaign = $playerpuzzle->gamemode === constants::GAMEMODE_CAMPAIGN;
                     $answered = attempt_questions::answered_question_ids(
                         (int) $attempt->id,
                         (int) $attempt->currentlevel,
                         (int) $attempt->currentphase
                     );
-                    $questionid = question_fetcher::draw_random_question_id(
-                        (int) $playerpuzzle->id,
-                        $phase,
-                        $answered,
-                        $phase !== null ? (int) $attempt->currentlevel : null
-                    );
+                    if (!empty($attempt->isdemo)) {
+                        $questionid = question_fetcher::draw_demo_question_id((int) $playerpuzzle->id, $iscampaign, $answered);
+                    } else {
+                        // Only a Campaign has phases to prepare questions for; a Single Match draws from all.
+                        $phase = $iscampaign ? (int) $attempt->currentphase : null;
+                        $questionid = question_fetcher::draw_random_question_id(
+                            (int) $playerpuzzle->id,
+                            $phase,
+                            $answered,
+                            $phase !== null ? (int) $attempt->currentlevel : null
+                        );
+                    }
                     $attempt->currentquestionid = $questionid ?? 0;
                     $current = $questionid !== null
                         ? question_fetcher::get_single_question($questionid, (int) $playerpuzzle->id, $context)
@@ -190,7 +195,8 @@ class draw_question extends external_api {
      * a question opens for the player or the boss. A fresh draw is granted only then: the
      * question counters feed the grade, so a client calling draw_question and validate_answer
      * in a loop, without playing, must not be able to raise them. A Demo is exempt, since it
-     * counts for nothing and keeps the client's own checkpoint.
+     * counts for nothing and keeps the client's own checkpoint; what keeps it from exposing the
+     * bank is its fixed set of questions instead.
      *
      * @param \stdClass $attempt The locked attempt, with the client's pending events already merged in.
      * @param \stdClass $playerpuzzle The instance record.

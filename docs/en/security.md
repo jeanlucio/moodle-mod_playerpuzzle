@@ -37,6 +37,8 @@ copy of the rules and derives the real damage, HP, coins and result.
 * Advancing a phase additionally requires the reported damage to clear that phase's opponent HP.
 * Visitors (the guest account, or a logged-in user who is in the course only through guest access)
   can play the Demo only: nothing they do is graded or banked.
+* A Demo skips the server replay, so it draws only from a fixed set of three questions: drawing and
+  answering wrong in a loop, Demo after Demo, cannot collect the rest of the bank with its answer key.
 
 The client and server rules are kept identical by shared test vectors: a headless run of the real
 JavaScript engine produces the expected boards and cascades, and the PHP port must match them bit

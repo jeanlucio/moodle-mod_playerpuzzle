@@ -637,4 +637,107 @@ final class question_fetcher_test extends \advanced_testcase {
             $this->assertSame($any, question_fetcher::draw_random_question_id(7, 1, [$own]));
         }
     }
+
+    /**
+     * Creates one approved question meant for a level and a phase, for the Demo tests.
+     *
+     * @param int $level Level, 0 for any level.
+     * @param int $phase Phase of a level, 0 for any phase.
+     * @param bool $approved Whether the question is approved.
+     * @return int The new question id.
+     */
+    private function make_placed_question(int $level, int $phase, bool $approved = true): int {
+        return questions_repository::add_question(
+            7,
+            'truefalse',
+            "Question for level $level, phase $phase?",
+            '',
+            [['text' => 'True', 'iscorrect' => true], ['text' => 'False', 'iscorrect' => false]],
+            2,
+            'manual',
+            $approved,
+            FORMAT_PLAIN,
+            null,
+            $phase,
+            $level
+        );
+    }
+
+    /**
+     * Tests that a Demo's questions are the oldest approved ones, as many as DEMO_QUESTIONS, whatever their level or
+     * phase outside a Campaign.
+     *
+     * @return void
+     */
+    public function test_demo_questions_are_the_oldest_approved_ones(): void {
+        $this->make_placed_question(0, 0, false);
+        $expected = [
+            $this->make_placed_question(2, 5),
+            $this->make_placed_question(0, 0),
+            $this->make_placed_question(1, 1),
+        ];
+        $this->make_placed_question(0, 0);
+        $this->make_placed_question(1, 1);
+
+        $this->assertSame(3, question_fetcher::DEMO_QUESTIONS);
+        $this->assertSame($expected, question_fetcher::demo_question_ids(7, false));
+    }
+
+    /**
+     * Tests that a Campaign's Demo takes the oldest approved questions meant for level 1, phase 1 or for any level
+     * and phase, never one meant for another level or phase while enough of those exist.
+     *
+     * @return void
+     */
+    public function test_demo_questions_of_a_campaign_are_meant_for_its_first_phase(): void {
+        $this->make_placed_question(1, 2);
+        $this->make_placed_question(2, 1);
+        $expected = [
+            $this->make_placed_question(1, 1),
+            $this->make_placed_question(0, 0),
+            $this->make_placed_question(1, 0),
+        ];
+        $this->make_placed_question(0, 1);
+
+        $this->assertSame($expected, question_fetcher::demo_question_ids(7, true));
+    }
+
+    /**
+     * Tests that a Campaign whose first phase has no question of its own still has a Demo: the oldest approved
+     * questions; and that an instance with none has no Demo question at all.
+     *
+     * @return void
+     */
+    public function test_demo_questions_fall_back_to_every_approved_one(): void {
+        $this->assertSame([], question_fetcher::demo_question_ids(7, true));
+        $this->assertNull(question_fetcher::draw_demo_question_id(7, true));
+
+        $first = $this->make_placed_question(3, 4);
+        $second = $this->make_placed_question(2, 7);
+
+        $this->assertSame([$first, $second], question_fetcher::demo_question_ids(7, true));
+    }
+
+    /**
+     * Tests that a Demo never draws outside its set, however many questions it asks: it leaves out the answered
+     * ones while any other is left, then lets them come around again.
+     *
+     * @return void
+     */
+    public function test_draw_demo_question_id_never_leaves_its_set(): void {
+        $set = [$this->make_placed_question(0, 0), $this->make_placed_question(0, 0), $this->make_placed_question(0, 0)];
+        foreach (range(1, 5) as $unused) {
+            $this->make_placed_question(0, 0);
+        }
+
+        $answered = [];
+        for ($i = 0; $i < 30; $i++) {
+            $drawn = question_fetcher::draw_demo_question_id(7, false, $answered);
+            $this->assertContains($drawn, $set);
+            if (count($answered) < count($set)) {
+                $this->assertNotContains($drawn, $answered);
+            }
+            $answered[] = $drawn;
+        }
+    }
 }

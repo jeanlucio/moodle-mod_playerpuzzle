@@ -25,3 +25,6 @@ página *Gerenciar questões*. Ele só está disponível a quem tem a capability
   aprová-la.
 * **Sem fonte de IA:** o gerador não é oferecido, e o cadastro manual e a importação do Banco de
   Questões continuam funcionando.
+* **Num curso com as ferramentas de IA desligadas:** quando "Permitir ferramentas de IA para este
+  curso" (ou "Permitir ferramentas de IA nesta atividade") está desligada (Moodle 5.1+), o gerador não é oferecido
+  e nada é enviado a fonte nenhuma, o AI Hub incluído.

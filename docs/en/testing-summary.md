@@ -76,6 +76,7 @@ Every CI push runs the full matrix (Moodle 4.5 → 5.3, PHP 8.1 → 8.4, Postgre
 
 | Test file | Cases |
 |-----------|------:|
+| `ai_course_switch_test.php` | 2 |
 | `ai_policy_test.php` | 4 |
 | `ai_question_generator_test.php` | 23 |
 | `attempt_consumables_test.php` | 8 |
@@ -111,7 +112,7 @@ Every CI push runs the full matrix (Moodle 4.5 → 5.3, PHP 8.1 → 8.4, Postgre
 | `text_test.php` | 1 |
 | `user_hero_test.php` | 7 |
 | `user_stock_test.php` | 10 |
-| **Subtotal** | **484** |
+| **Subtotal** | **486** |
 
 ### Combat Engine Tests (`tests/local/engine/`)
 
@@ -137,7 +138,7 @@ Every CI push runs the full matrix (Moodle 4.5 → 5.3, PHP 8.1 → 8.4, Postgre
 | `provider_test.php` | 41 |
 | **Subtotal** | **41** |
 
-| **Grand Total** | **1186** |
+| **Grand Total** | **1188** |
 
 ```bash
 vendor/bin/phpunit --testsuite mod_playerpuzzle_testsuite

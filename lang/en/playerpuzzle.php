@@ -163,6 +163,7 @@ $string['difficulty_hard'] = 'Hard';
 $string['difficulty_normal'] = 'Normal';
 $string['disabledstatus'] = 'Disabled';
 $string['drawcountcolumnlabel'] = 'Times drawn';
+$string['error_aidisabledincourse'] = 'The AI tools are turned off in this course.';
 $string['error_aigenerate'] = 'Could not generate questions right now. Please try again later.';
 $string['error_aipolicy'] = 'You have not accepted this site\'s AI usage policy yet. Reload the page and accept it to use the AI features.';
 $string['error_aitopicrequired'] = 'Enter a topic before generating questions.';

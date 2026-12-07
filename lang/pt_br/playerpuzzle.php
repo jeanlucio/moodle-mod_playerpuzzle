@@ -163,6 +163,7 @@ $string['difficulty_hard'] = 'Difícil';
 $string['difficulty_normal'] = 'Normal';
 $string['disabledstatus'] = 'Desativada';
 $string['drawcountcolumnlabel'] = 'Vezes sorteada';
+$string['error_aidisabledincourse'] = 'As ferramentas de IA estão desativadas neste curso.';
 $string['error_aigenerate'] = 'Não foi possível gerar perguntas agora. Tente novamente mais tarde.';
 $string['error_aipolicy'] = 'Você ainda não aceitou a política de uso de IA deste site. Recarregue a página e aceite-a para usar os recursos de IA.';
 $string['error_aitopicrequired'] = 'Digite um tema antes de gerar perguntas.';

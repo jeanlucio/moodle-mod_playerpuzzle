@@ -77,6 +77,7 @@ atividade e privacidade. Todo push no CI roda a matriz completa (Moodle 4.5 → 
 
 | Arquivo de teste | Casos | O que é coberto |
 |-------------------|------:|------------------|
+| `ai_course_switch_test.php` | 2 | A opção "Permitir ferramentas de IA para este curso" (Moodle 5.1+; pulado no 4.5): ela desliga a geração por IA nas atividades do curso, e em nenhum outro curso, e uma atividade com ela desligada não recebe a geração e não envia nada a fonte nenhuma, o AI Hub incluído (o hub é trocado por um cliente de teste que conta os pedidos) |
 | `ai_policy_test.php` | 4 | Um usuário que não aceitou a política de uso de IA do site é recusado até aceitar; uma requisição sem usuário (uma tarefa agendada) passa; a resposta de um usuário não vale para outro; o gerador de questões recusa antes de enviar qualquer coisa ao provedor |
 | `ai_question_generator_test.php` | 23 | Sem banco de dados nem rede: `parse_and_validate()` molda uma entrada bem-formada de múltipla escolha/verdadeiro-falso, degrada pra um resultado vazio com JSON malformado ou faltando o envelope `"questions"`, remove cercas de código markdown, descarta uma entrada de múltipla escolha com a contagem errada de respostas certas ou poucas opções, uma entrada verdadeiro-falso sem `"answer"`, um tipo desconhecido ou um enunciado vazio, pula uma entrada que não é array, respeita o limite pedido, e remove HTML embutido de texto não confiável vindo da IA; `validate_shaped_question()` (o mesmo portão de segurança aplicado a uma prévia reenviada pelo professor) aceita uma questão de múltipla escolha válida e rejeita um tipo desconhecido, a contagem errada de respostas certas, opções demais e texto de resposta em branco; `build_prompt()` inclui o tema/contagem/idioma e os dois tipos suportados; um tipo escolhido é o único pedido no prompt e mantido da resposta |
 | `attempt_consumables_test.php` | 8 | Um tipo nunca usado retorna 0; registrar um uso cria e depois incrementa a linha, escopado por tentativa e nunca vazando entre tentativas; `reset_attempt()` limpa todo tipo só daquela tentativa; `get_uses_by_type()` retorna a contagem real de todo tipo numa única leitura em lote; o limite fixo por fase de cada tipo (ou nenhum, pra Dica) é respeitado exatamente na sua própria contagem |
@@ -112,7 +113,7 @@ atividade e privacidade. Todo push no CI roda a matriz completa (Moodle 4.5 → 
 | `text_test.php` | 1 | O `plain_string()` devolve o mesmo texto puro qualquer que seja a configuração `formatstringstriptags` |
 | `user_hero_test.php` | 7 | O herói mais recente é o da Campanha mais recente; o primeiro herói escolhido para uma Campanha é mantido; um herói desconhecido é recusado; uma fase congela o lado do herói; cada Campanha congela o seu próprio herói; a Partida Única e a Demo ignoram o herói da Campanha e começam com a vantagem da especialidade |
 | `user_stock_test.php` | 10 | Um tipo nunca comprado retorna 0; `credit()` cria e depois soma, ignorando uma quantidade não positiva; `debit()` funciona quando há o suficiente e recusa (sem mudar nada) quando não há o suficiente, nunca foi possuído, ou a quantidade é não positiva; o estoque é isolado por usuário e instância; `get_all()` retorna a quantidade real de todo tipo numa única leitura em lote; `delete_for_instance()` remove só as linhas daquela instância |
-| **Subtotal** | **484** | |
+| **Subtotal** | **486** | |
 
 ### Testes do Motor de Combate (`tests/local/engine/`)
 
@@ -138,7 +139,7 @@ atividade e privacidade. Todo push no CI roda a matriz completa (Moodle 4.5 → 
 | `provider_test.php` | 41 | `get_metadata()` declara `playerpuzzle_attempts` e as três preferências de som, e — conferido contra o schema real via `$DB->get_columns()`, não uma lista fixa de chaves — toda coluna real de `playerpuzzle_attempts`, `playerpuzzle_questions` e `playerpuzzle_user_stock` é declarada ou uma exclusão documentada e justificada (mecânica de replay anti-trapaça, FKs estruturais), enquanto `playerpuzzle_question_answers` não carrega dado pessoal nenhum; `export_user_preferences()` exporta só um canal alterado; contextos/usuários são descobertos via tentativas, só estoque de loadout, ou só autoria de questão; `export_user_data()` carrega dados de tentativa incluindo o log de movimentos e os resultados de questão (diferente dos campos irmãos de anti-trapaça), entre múltiplos contextos, e é um no-op pra um contexto que não é de módulo; a exclusão (por usuário, por vários usuários, e contexto inteiro) remove só as linhas/contextos pretendidos, é um no-op pra contextos que não são de módulo ou um módulo de curso ausente, e — pra autoria de questão especificamente — anonimiza `addedby` em vez de apagar a questão em si, nos três caminhos de exclusão; uma guarda de regressão confirma que toda consulta faz join por `{modules}.name = 'playerpuzzle'` pra que um id de instância colidindo com outro tipo de módulo nunca seja confundido com dado deste |
 | **Subtotal** | **41** | |
 
-| **Total Geral** | **1186** |
+| **Total Geral** | **1188** |
 
 ```bash
 vendor/bin/phpunit --testsuite mod_playerpuzzle_testsuite

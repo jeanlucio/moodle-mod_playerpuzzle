@@ -77,6 +77,7 @@ atividade e privacidade. Todo push no CI roda a matriz completa (Moodle 4.5 → 
 
 | Arquivo de teste | Casos |
 |-------------------|------:|
+| `ai_course_switch_test.php` | 2 |
 | `ai_policy_test.php` | 4 |
 | `ai_question_generator_test.php` | 23 |
 | `attempt_consumables_test.php` | 8 |
@@ -112,7 +113,7 @@ atividade e privacidade. Todo push no CI roda a matriz completa (Moodle 4.5 → 
 | `text_test.php` | 1 |
 | `user_hero_test.php` | 7 |
 | `user_stock_test.php` | 10 |
-| **Subtotal** | **484** |
+| **Subtotal** | **486** |
 
 ### Testes do Motor de Combate (`tests/local/engine/`)
 
@@ -138,7 +139,7 @@ atividade e privacidade. Todo push no CI roda a matriz completa (Moodle 4.5 → 
 | `provider_test.php` | 41 |
 | **Subtotal** | **41** |
 
-| **Total Geral** | **1186** |
+| **Total Geral** | **1188** |
 
 ```bash
 vendor/bin/phpunit --testsuite mod_playerpuzzle_testsuite

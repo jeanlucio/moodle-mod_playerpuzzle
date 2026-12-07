@@ -17,7 +17,7 @@ the *Manage questions* page. It is available only to users who hold the
 * **Where it goes:** through the companion
   [local_aihub](https://github.com/jeanlucio/moodle-local_aihub) plugin when it is installed and
   has a key configured (bring your own key), otherwise through Moodle's own `core_ai` subsystem,
-  where the course or activity "Enable AI tools" setting is honoured. The provider is therefore
+  where the course or activity "Allow AI tools for this course" setting is honoured. The provider is therefore
   whichever one the administrator configured in the hub or in `core_ai`, and that provider's own
   terms and cost apply.
 * **What happens to the answer:** it is treated as untrusted input. Every question is validated
@@ -25,3 +25,6 @@ the *Manage questions* page. It is available only to users who hold the
   (`approved = 0`). A pending question is never drawn in a match until the teacher approves it.
 * **Without an AI source:** the generator is not offered, and manual entry and Question Bank
   import keep working.
+* **In a course with the AI tools turned off:** when "Allow AI tools for this course" (or "Allow AI
+  tools in this activity") is off (Moodle 5.1+), the generator is not offered and nothing is sent to
+  any source, the AI Hub included.

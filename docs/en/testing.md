@@ -76,6 +76,7 @@ Every CI push runs the full matrix (Moodle 4.5 → 5.3, PHP 8.1 → 8.4, Postgre
 
 | Test file | Cases | What is covered |
 |-----------|------:|-----------------|
+| `ai_course_switch_test.php` | 2 | The "Allow AI tools for this course" switch (Moodle 5.1+; skipped on 4.5): it turns AI generation off for the course's activities and for no other course, and an activity with it off is not offered generation and sends nothing to any source, the AI Hub included (the hub is replaced by a test client that counts the requests) |
 | `ai_policy_test.php` | 4 | A user who has not accepted the site's AI usage policy is refused until they do; a request with no user behind it (a scheduled task) is let through; one user's answer does not count for another; the question generator refuses before sending anything to a provider |
 | `ai_question_generator_test.php` | 23 | No database or network needed: `parse_and_validate()` shapes a well-formed multichoice/truefalse entry, degrades to an empty result on malformed JSON or a missing `"questions"` wrapper, strips markdown code fences, drops a multichoice entry with the wrong correct-answer count or too few options, a truefalse entry missing `"answer"`, an unknown qtype or an empty prompt, skips a non-array entry, respects the requested limit, and strips embedded HTML from untrusted AI text; `validate_shaped_question()` (the same safety gate applied to a teacher-resubmitted preview) accepts a valid multichoice question and rejects an unknown qtype, the wrong correct-answer count, too many options and blank answer text; `build_prompt()` includes the topic/count/language and both supported types; a chosen type is the only one asked for in the prompt and kept from the response |
 | `attempt_consumables_test.php` | 8 | A type never used returns 0; recording a use creates then increments the row, scoped per attempt and never bleeding between attempts; `reset_attempt()` clears every type for that attempt only; `get_uses_by_type()` returns every type's real count in one bulk read; each type's fixed phase limit (or none, for Hint) is respected exactly at its own count |
@@ -111,7 +112,7 @@ Every CI push runs the full matrix (Moodle 4.5 → 5.3, PHP 8.1 → 8.4, Postgre
 | `text_test.php` | 1 | `plain_string()` returns the same plain text whatever the `formatstringstriptags` setting |
 | `user_hero_test.php` | 7 | The latest hero is the one of the most recent Campaign; the first hero chosen for a Campaign is kept; an unknown hero is refused; a phase freezes the hero's side; each Campaign freezes its own hero; a Single Match and a Demo ignore the Campaign hero and start with the specialty head start |
 | `user_stock_test.php` | 10 | A type never bought returns 0; `credit()` creates then adds, ignoring a non-positive quantity; `debit()` succeeds when enough is owned and refuses (unchanged) when not enough, never owned, or the quantity is non-positive; stock is isolated per user and instance; `get_all()` returns every type's real quantity in one bulk read; `delete_for_instance()` removes only that instance's rows |
-| **Subtotal** | **484** | |
+| **Subtotal** | **486** | |
 
 ### Combat Engine Tests (`tests/local/engine/`)
 
@@ -137,7 +138,7 @@ Every CI push runs the full matrix (Moodle 4.5 → 5.3, PHP 8.1 → 8.4, Postgre
 | `provider_test.php` | 41 | `get_metadata()` declares `playerpuzzle_attempts` and the three sound preferences, and — checked against the real schema via `$DB->get_columns()`, not a fixed key list — every real column of `playerpuzzle_attempts`, `playerpuzzle_questions` and `playerpuzzle_user_stock` is either declared or a documented, justified exclusion (anti-cheat replay plumbing, structural FKs), while `playerpuzzle_question_answers` carries no personal data at all; `export_user_preferences()` exports only a touched channel; contexts/users are discovered via attempts, loadout stock alone, or question authorship alone; `export_user_data()` carries attempt data including the move log and question outcomes (unlike their anti-cheat sibling fields), across multiple contexts, and is a no-op for a non-module context; deletion (per-user, per-users, and whole-context) removes only the intended rows/contexts, is a no-op for non-module contexts or a missing course module, and — for question authorship specifically — anonymizes `addedby` rather than deleting the question itself, on all three deletion paths; a regression guard confirms every query joins through `{modules}.name = 'playerpuzzle'` so a colliding instance id from a different module type is never mistaken for this one's data |
 | **Subtotal** | **41** | |
 
-| **Grand Total** | **1186** |
+| **Grand Total** | **1188** |
 
 ```bash
 vendor/bin/phpunit --testsuite mod_playerpuzzle_testsuite

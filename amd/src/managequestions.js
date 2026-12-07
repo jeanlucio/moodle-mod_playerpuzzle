@@ -32,7 +32,9 @@
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-define(['core/modal_save_cancel', 'core/modal_events', 'core/str'], function(ModalSaveCancel, ModalEvents, Str) {
+define([
+    'core/modal_save_cancel', 'core/modal_events', 'core/notification', 'core/str'
+], (ModalSaveCancel, ModalEvents, Notification, Str) => {
     'use strict';
 
     let bulkForm = null;
@@ -117,7 +119,7 @@ define(['core/modal_save_cancel', 'core/modal_events', 'core/str'], function(Mod
             modal.getRoot().on(ModalEvents.save, () => onConfirm());
             modal.show();
         } catch (error) {
-            window.console.error(error);
+            Notification.exception(error);
         }
     };
 

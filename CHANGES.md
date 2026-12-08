@@ -4,6 +4,21 @@ All notable changes to this plugin are documented here.
 
 ---
 
+## [v1.0.2] — 2026-12-08
+
+### Fixed
+- The Demo now draws only from a fixed set of three approved questions (in a Campaign, those
+  meant for level 1, phase 1, or for any level and phase). Before, repeating Demo draws could
+  reveal every approved question with its right answer, to course visitors included. Manage
+  questions marks the Demo questions and explains the rule.
+- Where a course or activity turns off "Allow AI tools for this course" (Moodle 5.1+), the AI
+  tools are no longer offered and the server refuses AI requests, whatever AI source the site
+  uses, the AI Hub included.
+- A delete confirmation that cannot open now shows the error instead of doing nothing.
+
+### Changed
+- The teacher report loads faster: students and attempts are read once per page.
+
 ## [v1.0.1] — 2026-12-01
 
 ### Changed

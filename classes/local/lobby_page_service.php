@@ -189,7 +189,8 @@ class lobby_page_service {
     /**
      * Builds the ranking panel's context, when the teacher has it on: the top rows, the
      * viewer's own row when outside them, and a note on what the points mean for this game
-     * mode. Built with the page, so opening the panel needs no extra request.
+     * mode. Built with the page, so opening the panel needs no extra request. It also carries
+     * the one-time notice that tells a student they entered the ranking.
      *
      * @param stdClass $instance Activity instance.
      * @param stdClass $cm Course module.
@@ -214,6 +215,16 @@ class lobby_page_service {
         $ranking = ranking_service::get_ranking($instance, $cm, $userid);
         $single = $instance->gamemode === constants::GAMEMODE_SINGLE;
 
+        // A student is told once, the first time the Lobby opens after they entered the ranking (staff never do).
+        // Until then they are anonymous to their classmates. Showing the notice records that they keep their name,
+        // so it never shows twice even if the page fails to finish rendering; the notice offers to stay anonymous.
+        $isranked = $ranking['hasoutsider']
+            || in_array(true, array_column($ranking['rows'], 'iscurrentuser'), true);
+        $shownotice = $isranked && !ranking_preferences::has_choice($userid);
+        if ($shownotice) {
+            ranking_preferences::set_anonymous($userid, false);
+        }
+
         return [
             'showranking' => true,
             'rankingbuttontext' => get_string('ranking_open', 'mod_playerpuzzle'),
@@ -232,6 +243,10 @@ class lobby_page_service {
             'rankinghasoutsider' => $ranking['hasoutsider'],
             'rankingoutsider' => $ranking['outsiderrow'],
             'rankingisempty' => $ranking['isempty'],
+            'showrankingnotice' => $shownotice,
+            'rankingnoticetext' => get_string('rankingnotice', 'mod_playerpuzzle'),
+            'rankingnoticehide' => get_string('rankingnotice_hide', 'mod_playerpuzzle'),
+            'rankingnoticeok' => get_string('rankingnotice_ok', 'mod_playerpuzzle'),
         ];
     }
 

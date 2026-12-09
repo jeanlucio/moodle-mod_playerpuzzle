@@ -21,6 +21,11 @@ Feature: PlayerPuzzle class ranking in the Lobby
       | student1 | C1     | student |
       | student2 | C1     | student |
       | student3 | C1     | student |
+    # A student appears by name to classmates once told about the ranking; student2 and student3 already were.
+    And the following "user preferences" exist:
+      | user     | preference                        | value |
+      | student2 | mod_playerpuzzle_rankinganonymous | 0     |
+      | student3 | mod_playerpuzzle_rankinganonymous | 0     |
 
   Scenario: The ranking opens in place of the Lobby's panel and closes back to it
     Given the following "activities" exist:
@@ -84,3 +89,23 @@ Feature: PlayerPuzzle class ranking in the Lobby
     When I click on "Ranking" "button"
     Then I should see "Student Two" in the ".pp-lobby-ranking-table" "css_element"
     And I should not see "Student Three" in the ".pp-lobby-ranking-table" "css_element"
+
+  Scenario: A student is told once that classmates see their name and can stay anonymous
+    Given the following "activities" exist:
+      | activity     | course | name         | maxlevels | minquestions |
+      | playerpuzzle | C1     | Dungeon Quiz | 1         | 0            |
+    And the following "mod_playerpuzzle > heroes" exist:
+      | playerpuzzle | user     | hero  |
+      | Dungeon Quiz | student1 | magef |
+    And the following "mod_playerpuzzle > attempts" exist:
+      | playerpuzzle | user     | rngseed | currentphase |
+      | Dungeon Quiz | student1 | 1       | 4            |
+    And I log in as "student1"
+    And I am on the "Dungeon Quiz" "playerpuzzle activity" page
+    And I should see "You are now in the ranking of this activity"
+    When I click on "Stay anonymous" "button"
+    Then I should not see "You are now in the ranking of this activity"
+    And I reload the page
+    And I should not see "You are now in the ranking of this activity"
+    And I click on "Ranking" "button"
+    And I should see "You can change this in the settings"

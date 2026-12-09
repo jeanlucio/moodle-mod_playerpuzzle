@@ -95,7 +95,7 @@ Every CI push runs the full matrix (Moodle 4.5 → 5.3, PHP 8.1 → 8.4, Postgre
 | `hud_service_test.php` | 17 |
 | `instance_list_service_test.php` | 4 |
 | `last_hero_test.php` | 2 |
-| `lobby_page_service_test.php` | 60 |
+| `lobby_page_service_test.php` | 62 |
 | `match_abandon_test.php` | 2 |
 | `move_log_test.php` | 21 |
 | `opponent_card_test.php` | 11 |
@@ -104,7 +104,8 @@ Every CI push runs the full matrix (Moodle 4.5 → 5.3, PHP 8.1 → 8.4, Postgre
 | `question_editor_files_test.php` | 3 |
 | `question_list_service_test.php` | 8 |
 | `questions_repository_test.php` | 33 |
-| `ranking_service_test.php` | 12 |
+| `ranking_preferences_test.php` | 4 |
+| `ranking_service_test.php` | 13 |
 | `replay_credit_test.php` | 8 |
 | `report_service_test.php` | 39 |
 | `seen_opponents_test.php` | 2 |
@@ -112,7 +113,7 @@ Every CI push runs the full matrix (Moodle 4.5 → 5.3, PHP 8.1 → 8.4, Postgre
 | `text_test.php` | 1 |
 | `user_hero_test.php` | 7 |
 | `user_stock_test.php` | 10 |
-| **Subtotal** | **486** |
+| **Subtotal** | **493** |
 
 ### Combat Engine Tests (`tests/local/engine/`)
 
@@ -138,7 +139,7 @@ Every CI push runs the full matrix (Moodle 4.5 → 5.3, PHP 8.1 → 8.4, Postgre
 | `provider_test.php` | 41 |
 | **Subtotal** | **41** |
 
-| **Grand Total** | **1188** |
+| **Grand Total** | **1195** |
 
 ```bash
 vendor/bin/phpunit --testsuite mod_playerpuzzle_testsuite
@@ -199,11 +200,11 @@ node --test tests/js/stage/*.test.js
 | `mod_playerpuzzle_hero.feature` | 10 |
 | `mod_playerpuzzle_howtoplay.feature` | 4 |
 | `mod_playerpuzzle_match.feature` | 3 |
-| `mod_playerpuzzle_ranking.feature` | 3 |
+| `mod_playerpuzzle_ranking.feature` | 4 |
 | `mod_playerpuzzle_settings.feature` | 1 |
 | `mod_playerpuzzle_smoke.feature` | 2 |
 | `mod_playerpuzzle_stage.feature` | 5 |
-| **Subtotal** | **36** |
+| **Subtotal** | **37** |
 
 ```bash
 php admin/tool/behat/cli/init.php

@@ -216,11 +216,11 @@ class provider implements
                 get_string('privacy:metadata:preference:lasthero', 'mod_playerpuzzle')
             );
         }
-        if (ranking_preferences::is_anonymous($userid)) {
+        if (ranking_preferences::has_choice($userid)) {
             writer::export_user_preference(
                 'mod_playerpuzzle',
                 ranking_preferences::PREFERENCE,
-                transform::yesno(true),
+                transform::yesno(ranking_preferences::is_anonymous($userid)),
                 get_string('privacy:metadata:preference:rankinganonymous', 'mod_playerpuzzle')
             );
         }

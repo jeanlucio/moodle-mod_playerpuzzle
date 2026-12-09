@@ -52,8 +52,9 @@
   um item do PlayerHUD, e uma vitória pode conceder um. Sem ele, tudo isso acima continua
   funcionando.
 * **Ranking da turma:** um placar opcional, independente da nota, que respeita grupos separados. Mostra os 5
-  primeiros e a linha do próprio estudante, e cada estudante pode escolher, nas configurações do Lobby, aparecer
-  como anônimo para os colegas. Os pontos somam tudo o que foi jogado, contando só vitórias que o servidor
+  primeiros e a linha do próprio estudante. Um estudante aparece como "Estudante anônimo" para os colegas até o
+  Lobby avisá-lo, uma vez, de que os colegas veem o seu nome e os seus pontos; ele pode ficar anônimo ali mesmo ou
+  depois nas configurações do Lobby. Os pontos somam tudo o que foi jogado, contando só vitórias que o servidor
   verificou: na Campanha cada Campanha vale até 100 pontos pelo quanto avançou (vezes a taxa de acerto quando os
   erros contam), incluindo a que está em andamento; na Partida Única cada partida vencida vale até 100.
 

@@ -96,7 +96,7 @@ atividade e privacidade. Todo push no CI roda a matriz completa (Moodle 4.5 → 
 | `hud_service_test.php` | 17 |
 | `instance_list_service_test.php` | 4 |
 | `last_hero_test.php` | 2 |
-| `lobby_page_service_test.php` | 60 |
+| `lobby_page_service_test.php` | 62 |
 | `match_abandon_test.php` | 2 |
 | `move_log_test.php` | 21 |
 | `opponent_card_test.php` | 11 |
@@ -105,7 +105,8 @@ atividade e privacidade. Todo push no CI roda a matriz completa (Moodle 4.5 → 
 | `question_editor_files_test.php` | 3 |
 | `question_list_service_test.php` | 8 |
 | `questions_repository_test.php` | 33 |
-| `ranking_service_test.php` | 12 |
+| `ranking_preferences_test.php` | 4 |
+| `ranking_service_test.php` | 13 |
 | `replay_credit_test.php` | 8 |
 | `report_service_test.php` | 39 |
 | `seen_opponents_test.php` | 2 |
@@ -113,7 +114,7 @@ atividade e privacidade. Todo push no CI roda a matriz completa (Moodle 4.5 → 
 | `text_test.php` | 1 |
 | `user_hero_test.php` | 7 |
 | `user_stock_test.php` | 10 |
-| **Subtotal** | **486** |
+| **Subtotal** | **493** |
 
 ### Testes do Motor de Combate (`tests/local/engine/`)
 
@@ -139,7 +140,7 @@ atividade e privacidade. Todo push no CI roda a matriz completa (Moodle 4.5 → 
 | `provider_test.php` | 41 |
 | **Subtotal** | **41** |
 
-| **Total Geral** | **1188** |
+| **Total Geral** | **1195** |
 
 ```bash
 vendor/bin/phpunit --testsuite mod_playerpuzzle_testsuite
@@ -201,11 +202,11 @@ node --test tests/js/stage/*.test.js
 | `mod_playerpuzzle_hero.feature` | 10 |
 | `mod_playerpuzzle_howtoplay.feature` | 4 |
 | `mod_playerpuzzle_match.feature` | 3 |
-| `mod_playerpuzzle_ranking.feature` | 3 |
+| `mod_playerpuzzle_ranking.feature` | 4 |
 | `mod_playerpuzzle_settings.feature` | 1 |
 | `mod_playerpuzzle_smoke.feature` | 2 |
 | `mod_playerpuzzle_stage.feature` | 5 |
-| **Subtotal** | **36** |
+| **Subtotal** | **37** |
 
 ```bash
 php admin/tool/behat/cli/init.php

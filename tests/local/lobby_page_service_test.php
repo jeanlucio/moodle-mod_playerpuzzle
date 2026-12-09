@@ -769,7 +769,8 @@ final class lobby_page_service_test extends \advanced_testcase {
 
     /**
      * Tests that the Settings panel offers the choice to show the name in the ranking only when the ranking is on,
-     * with the box checked until the student chooses otherwise, and that the ranking panel then says so.
+     * with the box unchecked until the student is told about the ranking or chooses, and that the ranking panel then
+     * says so.
      *
      * @return void
      */
@@ -777,29 +778,111 @@ final class lobby_page_service_test extends \advanced_testcase {
         [$cm, $instance] = $this->make_cm_and_instance(['gamemode' => constants::GAMEMODE_CAMPAIGN, 'show_ranking' => 1]);
         [$offcm, $off] = $this->make_cm_and_instance(['gamemode' => constants::GAMEMODE_CAMPAIGN, 'show_ranking' => 0]);
         $userid = (int) $this->student->id;
-        $build = fn($cm, $instance): array => lobby_page_service::build_page_data(
-            $cm,
-            $this->course,
-            $instance,
-            $userid,
-            \context_module::instance($cm->id)
-        );
 
-        $data = $build($cm, $instance);
+        $data = $this->build_for($cm, $instance, $userid);
+        $this->assertFalse($data['rankingnamevisible'], 'anonymous until told');
+        $html = $this->render_lobby($data);
+        $this->assertDoesNotMatchRegularExpression('~<input[^>]*id="pp-lobby-rankingname"[^>]*checked~', $html);
+        $this->assertStringContainsString(get_string('lobby_rankingname_label', 'mod_playerpuzzle'), $html);
+        $this->assertDoesNotMatchRegularExpression('~id="pp-lobby-ranking-anonymous"[^>]*hidden~', $html);
+
+        ranking_preferences::set_anonymous($userid, false);
+        $data = $this->build_for($cm, $instance, $userid);
         $this->assertTrue($data['rankingnamevisible']);
         $html = $this->render_lobby($data);
         $this->assertMatchesRegularExpression('~<input[^>]*id="pp-lobby-rankingname"[^>]*checked~', $html);
-        $this->assertStringContainsString(get_string('lobby_rankingname_label', 'mod_playerpuzzle'), $html);
         $this->assertMatchesRegularExpression('~id="pp-lobby-ranking-anonymous"[^>]*hidden~', $html);
 
-        \mod_playerpuzzle\local\ranking_preferences::set_anonymous($userid, true);
-        $data = $build($cm, $instance);
-        $this->assertFalse($data['rankingnamevisible']);
-        $html = $this->render_lobby($data);
-        $this->assertDoesNotMatchRegularExpression('~<input[^>]*id="pp-lobby-rankingname"[^>]*checked~', $html);
-        $this->assertDoesNotMatchRegularExpression('~id="pp-lobby-ranking-anonymous"[^>]*hidden~', $html);
+        ranking_preferences::set_anonymous($userid, true);
+        $this->assertFalse($this->build_for($cm, $instance, $userid)['rankingnamevisible']);
 
-        $this->assertStringNotContainsString('pp-lobby-rankingname', $this->render_lobby($build($offcm, $off)));
+        $offdata = $this->build_for($offcm, $off, $userid);
+        $this->assertStringNotContainsString('pp-lobby-rankingname', $this->render_lobby($offdata));
+        $this->assertArrayNotHasKey('showrankingnotice', $offdata);
+    }
+
+    /**
+     * Tests that the Lobby tells a student once, the first time it opens after they entered the ranking, that their
+     * classmates see their name, records that they keep it, and offers to stay anonymous.
+     *
+     * @return void
+     */
+    public function test_the_lobby_tells_a_student_once_they_entered_the_ranking(): void {
+        [$cm, $instance] = $this->make_cm_and_instance(['gamemode' => constants::GAMEMODE_CAMPAIGN, 'show_ranking' => 1]);
+        $userid = (int) $this->student->id;
+
+        $data = $this->build_for($cm, $instance, $userid);
+        $this->assertFalse($data['showrankingnotice'], 'not in the ranking yet');
+        $this->assertFalse(ranking_preferences::has_choice($userid));
+
+        $this->make_ranked_attempt($instance, $userid);
+        $data = $this->build_for($cm, $instance, $userid);
+        $this->assertTrue($data['showrankingnotice']);
+        $this->assertTrue(ranking_preferences::has_choice($userid));
+        $this->assertFalse(ranking_preferences::is_anonymous($userid));
+        $this->assertTrue($data['rankingnamevisible'], 'the settings already show the recorded choice');
+        $html = $this->render_lobby($data);
+        $this->assertStringContainsString('id="pp-lobby-rankingnotice"', $html);
+        $this->assertStringContainsString(get_string('rankingnotice', 'mod_playerpuzzle'), $html);
+        $this->assertStringContainsString('data-action="ranking-notice-hide"', $html);
+        $this->assertStringContainsString(get_string('rankingnotice_ok', 'mod_playerpuzzle'), $html);
+
+        $data = $this->build_for($cm, $instance, $userid);
+        $this->assertFalse($data['showrankingnotice'], 'told once');
+        $this->assertStringNotContainsString('pp-lobby-rankingnotice', $this->render_lobby($data));
+    }
+
+    /**
+     * Tests that a student who already chose keeps the choice and is not told again, and that staff, who are never
+     * ranked, are never told.
+     *
+     * @return void
+     */
+    public function test_the_ranking_notice_skips_an_earlier_choice_and_the_staff(): void {
+        [$cm, $instance] = $this->make_cm_and_instance(['gamemode' => constants::GAMEMODE_CAMPAIGN, 'show_ranking' => 1]);
+        $userid = (int) $this->student->id;
+        ranking_preferences::set_anonymous($userid, true);
+        $this->make_ranked_attempt($instance, $userid);
+
+        $this->assertFalse($this->build_for($cm, $instance, $userid)['showrankingnotice']);
+        $this->assertTrue(ranking_preferences::is_anonymous($userid));
+
+        $teacher = $this->getDataGenerator()->create_and_enrol($this->course, 'editingteacher');
+        $this->make_ranked_attempt($instance, (int) $teacher->id);
+        $this->assertFalse($this->build_for($cm, $instance, (int) $teacher->id)['showrankingnotice']);
+        $this->assertFalse(ranking_preferences::has_choice((int) $teacher->id));
+    }
+
+    /**
+     * Builds the Lobby page data for a user.
+     *
+     * @param \stdClass $cm Course module.
+     * @param \stdClass $instance Activity instance.
+     * @param int $userid User id.
+     * @return array
+     */
+    private function build_for(\stdClass $cm, \stdClass $instance, int $userid): array {
+        return lobby_page_service::build_page_data($cm, $this->course, $instance, $userid, \context_module::instance($cm->id));
+    }
+
+    /**
+     * Inserts a Campaign attempt that has already won phases, which puts the user in the ranking.
+     *
+     * @param \stdClass $instance Activity instance.
+     * @param int $userid User id.
+     * @return void
+     */
+    private function make_ranked_attempt(\stdClass $instance, int $userid): void {
+        global $DB;
+
+        $DB->insert_record('playerpuzzle_attempts', (object) [
+            'playerpuzzleid' => $instance->id,
+            'userid' => $userid,
+            'token' => bin2hex(random_bytes(32)),
+            'currentphase' => 3,
+            'status' => 'inprogress',
+            'timecreated' => time(),
+        ]);
     }
 
     /**

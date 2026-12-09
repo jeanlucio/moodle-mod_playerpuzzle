@@ -51,8 +51,9 @@
   transfer PlayerHUD coins into PuzzleCoin, a retry can cost a PlayerHUD item, and a victory can
   award one. Without it, everything above still works.
 * **Class ranking:** an optional leaderboard, independent of the grade, that respects separate
-  groups. It lists the top 5 and the student's own row, and each student can choose in the Lobby settings
-  to appear as an anonymous student to the others. Points add up everything played, counting only victories
+  groups. It lists the top 5 and the student's own row. A student is "Anonymous student" to the others until
+  the Lobby tells them, once, that classmates see their name and points; they can stay anonymous right there
+  or later in the Lobby settings. Points add up everything played, counting only victories
   the server verified: in a Campaign each Campaign is worth up to 100 points for how far it got (times the
   question accuracy when errors count), the one under way included; in a Single Match each match won is
   worth up to 100.

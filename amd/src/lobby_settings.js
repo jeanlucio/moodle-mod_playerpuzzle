@@ -96,8 +96,8 @@ const cycleDifficulty = (button) => {
 };
 
 /**
- * Wires the narration/Music/Sound Effects checkboxes in the Settings panel and the difficulty button on the
- * main view.
+ * Wires the narration/Music/Sound Effects checkboxes in the Settings panel, the difficulty button on the
+ * main view and the buttons of the notice about the ranking.
  *
  * @param {number} cmid Course module id.
  */
@@ -116,6 +116,19 @@ export const init = (cmid) => {
         const button = event.target.closest('[data-action="cycle-difficulty"]');
         if (button) {
             cycleDifficulty(button);
+        }
+        // The one-time notice that the student entered the ranking: the server already recorded that they keep
+        // their name, so "Got it" only closes it, and "Stay anonymous" saves the choice and unticks the setting.
+        const notice = event.target.closest('[data-action^="ranking-notice-"]');
+        if (notice) {
+            if (notice.dataset.action === 'ranking-notice-hide') {
+                saveRankingName(cmid, false);
+                const checkbox = document.getElementById('pp-lobby-rankingname');
+                if (checkbox) {
+                    checkbox.checked = false;
+                }
+            }
+            document.getElementById('pp-lobby-rankingnotice')?.remove();
         }
     });
 };

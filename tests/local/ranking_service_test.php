@@ -68,14 +68,19 @@ final class ranking_service_test extends \advanced_testcase {
     }
 
     /**
-     * Creates and enrols a student.
+     * Creates and enrols a student, by default one who was told about the ranking and kept their name, so the rows
+     * can be found by name.
      *
      * @param string $firstname First name, also used to find the row.
+     * @param bool $told Whether the student was told about the ranking and kept their name.
      * @return \stdClass
      */
-    private function make_student(string $firstname): \stdClass {
+    private function make_student(string $firstname, bool $told = true): \stdClass {
         $user = $this->getDataGenerator()->create_user(['firstname' => $firstname, 'lastname' => 'Test']);
         $this->getDataGenerator()->enrol_user($user->id, $this->course->id, 'student');
+        if ($told) {
+            ranking_preferences::set_anonymous((int) $user->id, false);
+        }
 
         return $user;
     }
@@ -331,6 +336,36 @@ final class ranking_service_test extends \advanced_testcase {
         $this->assertSame(1, ranking_service::get_standing($instance, $cm, (int) $ana->id)['position']);
         $this->assertNull(ranking_service::get_standing($instance, $cm, (int) $cris->id), 'has not played');
         $this->assertNull(ranking_service::get_standing($instance, $cm, (int) $teacher->id), 'staff is not ranked');
+    }
+
+    /**
+     * Tests that a student who was not told about the ranking yet is anonymous to the others, in the top rows and
+     * out of them, while they still read their own name and keep their place.
+     *
+     * @return void
+     */
+    public function test_a_student_not_told_yet_is_anonymous_to_the_others(): void {
+        [$instance, $cm] = $this->make_instance();
+        $ana = $this->make_student('Ana', false);
+        $bia = $this->make_student('Bia');
+        $this->make_attempt($instance, $ana, ['currentphase' => 6]);
+        $this->make_attempt($instance, $bia, ['currentphase' => 3]);
+        $anonymous = get_string('ranking_anonymous', 'mod_playerpuzzle');
+
+        $seenbybia = ranking_service::get_ranking($instance, $cm, (int) $bia->id);
+        $this->assertSame([$anonymous, 'Bia Test'], array_column($seenbybia['rows'], 'fullname'));
+        $this->assertSame([1, 2], array_column($seenbybia['rows'], 'position'));
+        $seenbyana = ranking_service::get_ranking($instance, $cm, (int) $ana->id);
+        $this->assertSame(['Ana Test', 'Bia Test'], array_column($seenbyana['rows'], 'fullname'));
+
+        for ($i = 0; $i < ranking_service::TOP_N; $i++) {
+            $this->make_attempt($instance, $this->make_student('Top' . $i), ['currentphase' => 8]);
+        }
+        $this->assertNotContains(
+            'Ana Test',
+            array_column(ranking_service::get_ranking($instance, $cm, (int) $bia->id)['rows'], 'fullname')
+        );
+        $this->assertSame('Ana Test', ranking_service::get_ranking($instance, $cm, (int) $ana->id)['outsiderrow']['fullname']);
     }
 
     /**

@@ -103,6 +103,10 @@
         "rankingyou": "(you)",
         "rankingempty": "Nobody has scored yet.",
         "rankingisempty": false,
+        "showrankingnotice": false,
+        "rankingnoticetext": "You are in the ranking: your classmates see your name and your points.",
+        "rankingnoticehide": "Stay anonymous",
+        "rankingnoticeok": "Got it",
         "rankingrows": [
             {"position": 1, "fullname": "Ana Souza", "points": "80", "iscurrentuser": false},
             {"position": 2, "fullname": "Bruno Lima", "points": "60", "iscurrentuser": true}
@@ -132,6 +136,15 @@
                 {{#refusaltext}}
                 <p id="pp-lobby-refusal" class="pp-lobby-note" role="alert" data-title="{{refusaltitle}}">{{refusaltext}}</p>
                 {{/refusaltext}}
+                {{#showrankingnotice}}
+                <div id="pp-lobby-rankingnotice" class="pp-lobby-note pp-lobby-rankingnotice" role="status">
+                    <p>{{rankingnoticetext}}</p>
+                    <div class="pp-lobby-rankingnotice-actions">
+                        <button type="button" class="pp-lobby-menu-btn" data-action="ranking-notice-hide">{{rankingnoticehide}}</button>
+                        <button type="button" class="pp-lobby-menu-btn" data-action="ranking-notice-ok">{{rankingnoticeok}}</button>
+                    </div>
+                </div>
+                {{/showrankingnotice}}
                 <div class="pp-lobby-ribbon">
                     <h2 class="pp-lobby-ribbon-title">
                         {{#progresstext}}{{progresstext}}{{/progresstext}}

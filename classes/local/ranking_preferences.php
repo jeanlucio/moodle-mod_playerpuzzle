@@ -25,32 +25,46 @@
 namespace mod_playerpuzzle\local;
 
 /**
- * A student may choose to appear as an anonymous student in the class ranking, which names every student to their
- * classmates. They keep their place and their own row, only the name the others read changes. Kept in a user
- * preference across every activity, like last_hero: db/uninstall.php already clears every mod_playerpuzzle_
- * preference. Only the choice to be anonymous is stored, so a student who never chose has no row.
+ * A student's name reaches their classmates in the ranking only after they have been told so: until then they
+ * appear as an anonymous student. The Lobby tells them once, the first time they open it after entering the ranking,
+ * and they can stay anonymous there or change it later in the Lobby settings. They keep their place and their own
+ * row either way; only the name the others read changes.
+ *
+ * One user preference across every activity, like last_hero (db/uninstall.php already clears every
+ * mod_playerpuzzle_ preference). It has three states: no row (not told yet, so anonymous), 0 (name shown) and 1
+ * (anonymous by choice).
  */
 class ranking_preferences {
-    /** @var string The user preference, set to 1 for a student who does not show their name. */
+    /** @var string The user preference: 0 shows the name, 1 hides it, no row means the student was not told yet. */
     public const PREFERENCE = 'mod_playerpuzzle_rankinganonymous';
 
     /**
-     * Whether a student hides their name in the ranking.
+     * Whether the student has already been told about the ranking, and so made a choice, even by leaving it as is.
+     *
+     * @param int $userid User id.
+     * @return bool
+     */
+    public static function has_choice(int $userid): bool {
+        return get_user_preferences(self::PREFERENCE, null, $userid) !== null;
+    }
+
+    /**
+     * Whether the student's name is hidden from their classmates.
      *
      * @param int $userid User id.
      * @return bool
      */
     public static function is_anonymous(int $userid): bool {
-        return (bool) get_user_preferences(self::PREFERENCE, 0, $userid);
+        return get_user_preferences(self::PREFERENCE, null, $userid) !== '0';
     }
 
     /**
-     * Which of some students hide their name, in one query.
+     * Which of some students show their name, in one query. Everyone else is anonymous to their classmates.
      *
      * @param int[] $userids User ids.
-     * @return array The ids of the ones who do, as keys.
+     * @return array The ids of the students who show their name, as keys.
      */
-    public static function anonymous_among(array $userids): array {
+    public static function named_among(array $userids): array {
         global $DB;
 
         if ($userids === []) {
@@ -58,7 +72,7 @@ class ranking_preferences {
         }
         [$insql, $params] = $DB->get_in_or_equal($userids, SQL_PARAMS_NAMED, 'usr');
         $params['name'] = self::PREFERENCE;
-        $params['value'] = '1';
+        $params['value'] = '0';
         $rows = $DB->get_records_select(
             'user_preferences',
             "name = :name AND value = :value AND userid $insql",
@@ -71,17 +85,13 @@ class ranking_preferences {
     }
 
     /**
-     * Records the choice. Showing the name is the default, so choosing it again removes the preference.
+     * Records the student's choice.
      *
      * @param int $userid User id.
      * @param bool $anonymous Whether to hide the name.
      * @return void
      */
     public static function set_anonymous(int $userid, bool $anonymous): void {
-        if ($anonymous) {
-            set_user_preference(self::PREFERENCE, 1, $userid);
-        } else {
-            unset_user_preference(self::PREFERENCE, $userid);
-        }
+        set_user_preference(self::PREFERENCE, $anonymous ? 1 : 0, $userid);
     }
 }

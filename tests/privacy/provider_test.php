@@ -147,8 +147,8 @@ final class provider_test extends \core_privacy\tests\provider_testcase {
     }
 
     /**
-     * Tests that the choice to hide the name in the ranking is declared and exported, and that a user who never
-     * made it exports nothing.
+     * Tests that the choice about the name in the ranking is declared and exported both ways, and that a user who was
+     * never told about the ranking exports nothing.
      *
      * @return void
      */
@@ -165,6 +165,14 @@ final class provider_test extends \core_privacy\tests\provider_testcase {
         provider::export_user_preferences((int) $user->id);
         $prefs = (array) writer::with_context(\context_system::instance())->get_user_preferences('mod_playerpuzzle');
         $this->assertSame(get_string('yes'), $prefs[ranking_preferences::PREFERENCE]->value);
+
+        // Keeping the name after being told is a choice too, and is exported as one.
+        $kept = $this->getDataGenerator()->create_user();
+        ranking_preferences::set_anonymous((int) $kept->id, false);
+        writer::reset();
+        provider::export_user_preferences((int) $kept->id);
+        $prefs = (array) writer::with_context(\context_system::instance())->get_user_preferences('mod_playerpuzzle');
+        $this->assertSame(get_string('no'), $prefs[ranking_preferences::PREFERENCE]->value);
     }
 
     /**

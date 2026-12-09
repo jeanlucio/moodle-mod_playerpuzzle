@@ -61,7 +61,7 @@ final class set_ranking_preference_test extends \advanced_testcase {
     }
 
     /**
-     * Tests that unchecking the box hides the name of the calling user only, and checking it again shows it.
+     * Tests that checking the box shows the name of the calling user only, and unchecking it hides it again.
      *
      * @return void
      */
@@ -71,20 +71,20 @@ final class set_ranking_preference_test extends \advanced_testcase {
         $other = $this->getDataGenerator()->create_and_enrol($this->course, 'student');
         $userid = (int) $this->student->id;
         $this->setUser($this->student);
-        $this->assertFalse(ranking_preferences::is_anonymous($userid), 'the name is shown until the student chooses');
+        $this->assertTrue(ranking_preferences::is_anonymous($userid), 'anonymous until the student is told');
 
-        $result = $this->call(['cmid' => $instance->cmid, 'visible' => false]);
+        $result = $this->call(['cmid' => $instance->cmid, 'visible' => true]);
 
         $this->assertFalse($result['error']);
         $this->assertTrue($result['data']['success']);
-        $this->assertTrue(ranking_preferences::is_anonymous($userid));
-        $this->assertFalse(ranking_preferences::is_anonymous((int) $other->id));
-        $this->assertSame([$userid => true], ranking_preferences::anonymous_among([$userid, (int) $other->id]));
-
-        $this->call(['cmid' => $instance->cmid, 'visible' => true]);
         $this->assertFalse(ranking_preferences::is_anonymous($userid));
-        $this->assertSame([], ranking_preferences::anonymous_among([$userid]));
-        $this->assertSame([], ranking_preferences::anonymous_among([]));
+        $this->assertFalse(ranking_preferences::has_choice((int) $other->id));
+        $this->assertSame([$userid => true], ranking_preferences::named_among([$userid, (int) $other->id]));
+
+        $this->call(['cmid' => $instance->cmid, 'visible' => false]);
+        $this->assertTrue(ranking_preferences::is_anonymous($userid));
+        $this->assertTrue(ranking_preferences::has_choice($userid));
+        $this->assertSame([], ranking_preferences::named_among([$userid]));
     }
 
     /**
@@ -98,9 +98,9 @@ final class set_ranking_preference_test extends \advanced_testcase {
         $outsider = $this->getDataGenerator()->create_user();
         $this->setUser($outsider);
 
-        $result = $this->call(['cmid' => $instance->cmid, 'visible' => false]);
+        $result = $this->call(['cmid' => $instance->cmid, 'visible' => true]);
 
         $this->assertTrue($result['error']);
-        $this->assertFalse(ranking_preferences::is_anonymous((int) $outsider->id));
+        $this->assertFalse(ranking_preferences::has_choice((int) $outsider->id));
     }
 }

@@ -1456,6 +1456,16 @@ body.path-mod-playerpuzzle .pp-lobby-note {
     margin: 0;
 }
 
+body.path-mod-playerpuzzle .pp-lobby-rankingnotice p {
+    margin: 0 0 0.5rem;
+}
+
+body.path-mod-playerpuzzle .pp-lobby-rankingnotice-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
 body.path-mod-playerpuzzle .pp-lobby-note-link {
     display: inline-block;
     margin-inline-start: 0.25rem;

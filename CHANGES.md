@@ -4,6 +4,15 @@ All notable changes to this plugin are documented here.
 
 ---
 
+## [v1.1.0] — 2026-12-09
+
+### Changed
+- A student appears to classmates in the ranking as "Anonymous student" until they are told they
+  are in it. The first time the Lobby opens after the student enters the ranking, a notice says that
+  classmates see their name and points, with "Stay anonymous" and "Got it"; the choice can be
+  changed later in the Lobby settings. Students who had already chosen to stay anonymous stay so.
+  The help of "Show ranking" explains when a student enters the ranking and what classmates see.
+
 ## [v1.0.2] — 2026-12-08
 
 ### Fixed

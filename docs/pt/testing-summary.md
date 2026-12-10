@@ -10,6 +10,7 @@ atividade e privacidade. Todo push no CI roda a matriz completa (Moodle 4.5 → 
 | Arquivo de teste | Casos |
 |-------------------|------:|
 | `access_test.php` | 1 |
+| `ai_notice_test.php` | 1 |
 | `backup_restore_test.php` | 23 |
 | `generator_test.php` | 2 |
 | `install_xml_test.php` | 1 |
@@ -24,7 +25,7 @@ atividade e privacidade. Todo push no CI roda a matriz completa (Moodle 4.5 → 
 | `lib_update_grades_test.php` | 7 |
 | `mod_form_test.php` | 32 |
 | `uninstall_test.php` | 2 |
-| **Subtotal** | **109** |
+| **Subtotal** | **110** |
 
 ### Testes de Conclusão (`tests/completion/`)
 
@@ -140,7 +141,7 @@ atividade e privacidade. Todo push no CI roda a matriz completa (Moodle 4.5 → 
 | `provider_test.php` | 41 |
 | **Subtotal** | **41** |
 
-| **Total Geral** | **1195** |
+| **Total Geral** | **1196** |
 
 ```bash
 vendor/bin/phpunit --testsuite mod_playerpuzzle_testsuite

@@ -9,6 +9,7 @@ Every CI push runs the full matrix (Moodle 4.5 → 5.3, PHP 8.1 → 8.4, Postgre
 | Test file | Cases |
 |-----------|------:|
 | `access_test.php` | 1 |
+| `ai_notice_test.php` | 1 |
 | `backup_restore_test.php` | 23 |
 | `generator_test.php` | 2 |
 | `install_xml_test.php` | 1 |
@@ -23,7 +24,7 @@ Every CI push runs the full matrix (Moodle 4.5 → 5.3, PHP 8.1 → 8.4, Postgre
 | `lib_update_grades_test.php` | 7 |
 | `mod_form_test.php` | 32 |
 | `uninstall_test.php` | 2 |
-| **Subtotal** | **109** |
+| **Subtotal** | **110** |
 
 ### Completion Tests (`tests/completion/`)
 
@@ -139,7 +140,7 @@ Every CI push runs the full matrix (Moodle 4.5 → 5.3, PHP 8.1 → 8.4, Postgre
 | `provider_test.php` | 41 |
 | **Subtotal** | **41** |
 
-| **Grand Total** | **1195** |
+| **Grand Total** | **1196** |
 
 ```bash
 vendor/bin/phpunit --testsuite mod_playerpuzzle_testsuite

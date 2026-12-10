@@ -47,7 +47,10 @@
 <div class="pp-ai-generate-form">
     <div class="mb-3">
         <label for="pp-ai-topic" class="form-label">{{topiclabel}}</label>
-        <input type="text" id="pp-ai-topic" class="form-control" data-region="topic">
+        <input type="text" id="pp-ai-topic" class="form-control" data-region="topic" aria-describedby="pp-ai-notice">
+        <p class="alert alert-info py-1 px-2 small mt-2 mb-0" role="note" id="pp-ai-notice">
+            {{#str}} ai_privacy_notice, mod_playerpuzzle {{/str}}
+        </p>
     </div>
     <div class="mb-3">
         <label for="pp-ai-count" class="form-label">{{countlabel}}</label>

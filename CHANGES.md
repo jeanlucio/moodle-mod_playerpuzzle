@@ -4,6 +4,13 @@ All notable changes to this plugin are documented here.
 
 ---
 
+## [v1.2.0] — 2026-12-14
+
+### Added
+- The AI question generator tells teachers that what they type is sent to an AI provider, and asks
+  them not to include personal data of students. The field points to the notice, so screen readers
+  read it with it.
+
 ## [v1.1.0] — 2026-12-09
 
 ### Changed

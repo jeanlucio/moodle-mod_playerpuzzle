@@ -31,6 +31,12 @@ how combat and the question engine work, game modes and grading, the loadout sho
 PlayerHUD integration, accessibility, the anti-cheat design, the automated test suite with
 coverage, and third-party service disclosure.
 
+### 🎬 Video Overview
+
+[![Watch the PlayerPuzzle overview video](https://img.youtube.com/vi/eiTNH47sTiQ/maxresdefault.jpg)](https://youtu.be/eiTNH47sTiQ)
+
+▶️ **[Watch on YouTube (English)](https://youtu.be/eiTNH47sTiQ)** · **[Assista em Português](https://youtu.be/o4AnL63vwwE)**
+
 ### 🔎 Third-party Service Disclosure
 
 PlayerPuzzle works without any external service. The only feature that reaches one is the
@@ -108,6 +114,12 @@ nova tentativa ou conceder um item.
 como o combate e o motor de questões funcionam, modos de jogo e nota, a loja de loadout e a
 integração com o PlayerHUD, acessibilidade, o desenho anti-trapaça, a suíte de testes automatizados
 com cobertura, e a divulgação de serviço de terceiros.
+
+### 🎬 Vídeo de Apresentação
+
+[![Assista ao vídeo de apresentação do PlayerPuzzle](https://img.youtube.com/vi/o4AnL63vwwE/maxresdefault.jpg)](https://youtu.be/o4AnL63vwwE)
+
+▶️ **[Assistir no YouTube (Português)](https://youtu.be/o4AnL63vwwE)** · **[Watch in English](https://youtu.be/eiTNH47sTiQ)**
 
 ### 🔎 Divulgação de Serviço de Terceiros
 

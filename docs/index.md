@@ -25,6 +25,11 @@ teacher. The teacher chooses between a self-contained **Single Match** or a **Ca
 match, and the optional companion [block_playerhud](#playerhud) can feed coins in, charge for a
 retry or award an item.
 
+<div class="video-embed">
+  <iframe src="https://www.youtube.com/embed/eiTNH47sTiQ" title="PlayerPuzzle — Overview Video (English)" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+</div>
+<p class="video-caption">▶️ <a href="https://youtu.be/eiTNH47sTiQ" target="_blank" rel="noopener">Watch on YouTube (English)</a> · <a href="https://youtu.be/o4AnL63vwwE" target="_blank" rel="noopener">Assista em Português</a></p>
+
 <p class="page-hint">👈 Use the sidebar to jump to any section on this page.</p>
 
 ---

@@ -25,6 +25,11 @@ e aprovadas pelo professor. O professor escolhe entre uma **Partida Única** aut
 loadout antes da próxima partida, e o [block_playerhud](#playerhud) companheiro, opcional, pode
 alimentar moedas, cobrar por uma nova tentativa ou conceder um item.
 
+<div class="video-embed">
+  <iframe src="https://www.youtube.com/embed/o4AnL63vwwE" title="PlayerPuzzle — Vídeo de Apresentação (Português)" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+</div>
+<p class="video-caption">▶️ <a href="https://youtu.be/o4AnL63vwwE" target="_blank" rel="noopener">Assistir no YouTube (Português)</a> · <a href="https://youtu.be/eiTNH47sTiQ" target="_blank" rel="noopener">Watch in English</a></p>
+
 <p class="page-hint">👈 Use a barra lateral para ir direto a qualquer seção desta página.</p>
 
 ---
